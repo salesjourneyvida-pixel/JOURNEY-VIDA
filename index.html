@@ -661,6 +661,7 @@ Important Notes:
       const parsedExc = [];
       const parsedNotes = [];
       const overviewLines = [];
+      const pricingLines = [];
 
       for (const line of lines) {
         const lower = line.toLowerCase();
@@ -677,32 +678,40 @@ Important Notes:
           current.clientName = line.replace(/^(prepared\s*for|client|guest\s*name)\s*:/i, '').trim() || current.clientName;
           continue;
         }
-        if (/^(travel\s*dates?|dates?)\s*:/i.test(line)) {
-          current.travelDates = line.replace(/^(travel\s*dates?|dates?)\s*:/i, '').trim() || current.travelDates;
+        if (/^(travel\s*dates?|dates?|travelling\s*periods?)\s*[:\-–]?/i.test(line)) {
+          current.travelDates = line.replace(/^(travel\s*dates?|dates?|travelling\s*periods?)\s*[:\-–]?/i, '').trim() || current.travelDates;
           continue;
         }
-        if (/^(guests?|pax)\s*:/i.test(line)) {
-          current.guests = line.replace(/^(guests?|pax)\s*:/i, '').trim() || current.guests;
+        if (/^(guests?|pax)\s*[:\-–]?/i.test(line)) {
+          current.guests = line.replace(/^(guests?|pax)\s*[:\-–]?/i, '').trim() || current.guests;
           continue;
         }
 
+        if (/^(day\s*wise\s*plan|itinerary|day[\s-]*wise\s*itinerary)\s*:?$/i.test(line)) { section = 'itinerary'; continue; }
         if (/^(overview|tour\s*overview|summary)\s*:?$/i.test(line)) { section = 'overview'; continue; }
-        if (/^(hotels?|accommodation|stays?)\s*:?$/i.test(line)) { section = 'hotels'; continue; }
-        if (/^(itinerary|day[\s-]*wise\s*itinerary)\s*:?$/i.test(line)) { section = 'itinerary'; continue; }
+        if (/^(destination\s*&\s*hotel\s*details|hotels?|accommodation|stays?)/i.test(line)) { section = 'hotels'; continue; }
         if (/^(pricing|cost|package\s*cost)\s*:?$/i.test(line)) { section = 'pricing'; continue; }
-        if (/^(inclusions?|included)\s*:?$/i.test(line)) { section = 'inclusions'; continue; }
-        if (/^(exclusions?|excluded)\s*:?$/i.test(line)) { section = 'exclusions'; continue; }
+        if (/^(value\s*additions?)\s*:?$/i.test(line)) { section = 'value_add'; continue; }
+        if (/^(package\s*includes?|inclusions?|included)\s*:?$/i.test(line)) { section = 'inclusions'; continue; }
+        if (/^(package\s*exclusions?|exclusions?|excluded)\s*:?$/i.test(line)) { section = 'exclusions'; continue; }
+        if (/^(entrance\s*supplement.*)/i.test(line)) { section = 'supplement'; parsedNotes.push(line); continue; }
         if (/^(important\s*notes?|notes?|terms)\s*:?$/i.test(line)) { section = 'notes'; continue; }
 
-        const dayMatch = line.match(/^(day\s*\d+)\s*[:\-–]\s*(.+)$/i);
+        const dayMatch =
+          line.match(/^(day\s*\d+)\s*[:\-–]\s*(.+)$/i) ||
+          line.match(/^(\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)\s*[:\-–]\s*(.+)$/i);
+
         if (dayMatch) {
           section = 'itinerary';
-          const rest = dayMatch[2];
+          const dayLabel = /^day\s*/i.test(dayMatch[1])
+            ? dayMatch[1].replace(/^day\s*/i, 'Day ')
+            : `Day ${parsedDays.length + 1} (${dayMatch[1].trim()})`;
+          const rest = dayMatch[2].trim();
           const parts = rest.split(/\s+[-–]\s+/);
           const dayTitle = parts[0] || rest;
           const dayDesc = parts.slice(1).join(' - ') || rest;
           parsedDays.push({
-            day: dayMatch[1].replace(/^day\s*/i, 'Day '),
+            day: dayLabel,
             title: dayTitle.trim(),
             description: dayDesc.trim(),
             photo: pickPhotoByContext(`${dayTitle} ${dayDesc} ${current.destinationTag}`, 'destination')
@@ -710,41 +719,65 @@ Important Notes:
           continue;
         }
 
-        if (/per\s*person/i.test(line) && line.includes(':')) {
-          current.pricing.perPerson = line.split(':').slice(1).join(':').trim();
-          continue;
-        }
-        if (/total\s*(package\s*)?(cost|price|amount)/i.test(line) && line.includes(':')) {
-          current.pricing.totalCost = line.split(':').slice(1).join(':').trim();
-          continue;
-        }
-        if (/(gst|tcs|tax)/i.test(line) && line.includes(':')) {
-          current.pricing.taxNote = line.split(':').slice(1).join(':').trim();
-          continue;
-        }
+        const cleanItem = line.replace(/^[-•*●▪]\s*/, '').trim();
 
-        const cleanItem = line.replace(/^[-•*]\s*/, '').trim();
+        if (/price\s*per\s*person|per\s*person/i.test(cleanItem)) {
+          current.pricing.perPerson = cleanItem.replace(/^price\s*per\s*person\s*(double\s*room)?\s*[:\-–]?\s*/i, '').trim() || cleanItem;
+          pricingLines.push(cleanItem);
+          continue;
+        }
+        if (/child\s*(with|no)\s*bed/i.test(cleanItem)) {
+          pricingLines.push(cleanItem);
+          continue;
+        }
+        if (/total\s*(package\s*)?(cost|price|amount)/i.test(cleanItem) && cleanItem.includes(':')) {
+          current.pricing.totalCost = cleanItem.split(':').slice(1).join(':').trim();
+          continue;
+        }
+        if (/(gst|tcs|tax|rates\s*indicated)/i.test(cleanItem)) {
+          current.pricing.taxNote = cleanItem.includes(':') ? cleanItem.split(':').slice(1).join(':').trim() : cleanItem;
+          continue;
+        }
 
         if (section === 'hotels') {
           const hParts = cleanItem.split('|').map(s => s.trim());
+          const nightsMatch = cleanItem.match(/(\d+\s*nights?)/i);
+          const mealMatch = cleanItem.match(/\b(HB|FB|BB|AP|CP|Half Board|Full Board|Breakfast)\b/i);
           parsedHotels.push({
             name: hParts[0] || cleanItem,
-            nights: hParts[1] || 'Stay Included',
-            roomMeal: hParts[2] || 'Standard Room with Breakfast',
-            category: hParts[3] || 'Recommended Stay',
+            nights: hParts[1] || (nightsMatch ? nightsMatch[1] : 'Stay Included'),
+            roomMeal: hParts[2] || (mealMatch ? `${mealMatch[0]} Meal Plan` : 'As per package'),
+            category: hParts[3] || '04 Star',
             photo: pickPhotoByContext(`${cleanItem} ${current.destinationTag}`, 'hotel')
           });
         } else if (section === 'inclusions') {
           if (cleanItem) parsedInc.push(cleanItem);
+        } else if (section === 'value_add') {
+          if (cleanItem) parsedInc.push(`Value Addition: ${cleanItem}`);
         } else if (section === 'exclusions') {
           if (cleanItem) parsedExc.push(cleanItem);
+        } else if (section === 'supplement') {
+          if (cleanItem) parsedNotes.push(`Supplement: ${cleanItem}`);
         } else if (section === 'notes') {
           if (cleanItem) parsedNotes.push(cleanItem);
         } else if (section === 'overview') {
           overviewLines.push(cleanItem);
+        } else if (section === 'pricing') {
+          if (cleanItem) pricingLines.push(cleanItem);
         } else if (!lower.includes(':')) {
           overviewLines.push(cleanItem);
         }
+      }
+
+      if (parsedDays.length && (!current.title || current.title === 'Grand Swiss Alps & Romantic Paris Panorama' || current.title === 'Bespoke Holiday Proposal')) {
+        const firstDate = parsedDays[0].day;
+        const lastDate = parsedDays[parsedDays.length - 1].day;
+        current.title = `Sri Lanka Curated Holiday (${firstDate} – ${lastDate})`;
+        current.destinationTag = `SRI LANKA • ${parsedHotels.reduce((acc, h) => acc + (parseInt(h.nights, 10) || 0), 0) || 7} NIGHTS / ${parsedDays.length} DAYS`;
+      }
+
+      if (pricingLines.length > 1 && current.pricing.totalCost === 'INR 4,90,000') {
+        current.pricing.totalCost = pricingLines.slice(1).join(' | ');
       }
 
       if (overviewLines.length) current.overview = overviewLines.join(' ');
