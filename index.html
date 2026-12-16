@@ -269,6 +269,14 @@
       phone: '+91 99981 99921'
     };
 
+    const DEFAULT_INTRO_LINES = [
+      'Dear Sir,',
+      'Greetings from JOURNEY VIDA!!',
+      'We are so grateful for the opportunity provided to us for serving you, we assure you the best of services at all the times.',
+      'We are pleased to offer you the best possible quotation & offers based on your requirements, please find the required package detail.',
+      'Thank you so much once again for giving us chance to plan your holiday.'
+    ].join('\n');
+
     const PHOTO_LIBRARY = {
       alps: [
         { label: 'Swiss Alps & Valley', url: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=1400&q=80' },
@@ -430,6 +438,7 @@ Important Notes:
       activeTab: 'basics',
       photoTarget: null,
       quotation: {
+        introLines: DEFAULT_INTRO_LINES,
         title: 'Grand Swiss Alps & Romantic Paris Panorama',
         destinationTag: 'SWITZERLAND & PARIS • 6 NIGHTS / 7 DAYS',
         clientName: 'Dr. Rohan & Sneha Kapoor',
@@ -474,7 +483,7 @@ Important Notes:
           },
           {
             day: 'Day 4',
-            title: 'High-Speed TGV Lyria Train to Paris',
+            title: 'High-Speed TGV Lyria Train to Interlaken to Paris',
             description: 'Board the scenic high-speed train to Paris. Afternoon at leisure near the Eiffel Tower.',
             photo: PHOTO_LIBRARY.paris[0].url
           },
@@ -546,8 +555,8 @@ Important Notes:
     function pickPhotoByContext(text, kind = 'destination') {
       const lower = String(text || '').toLowerCase();
       if (kind === 'hotel') {
-        if (lower.includes('villa') || lower.includes('bali') || lower.includes('ubud')) return PHOTO_LIBRARY.hotels[2].url;
-        if (lower.includes('swiss') || lower.includes('interlaken') || lower.includes('alps')) return PHOTO_LIBRARY.hotels[3].url;
+        if (lower.includes('villa') || lower.includes('bali') || lower.includes('ubud') || lower.includes('beach') || lower.includes('resort')) return PHOTO_LIBRARY.hotels[2].url;
+        if (lower.includes('mountain') || lower.includes('swiss') || lower.includes('interlaken') || lower.includes('alps') || lower.includes('nuwara') || lower.includes('kandy')) return PHOTO_LIBRARY.hotels[3].url;
         if (lower.includes('lounge') || lower.includes('suite')) return PHOTO_LIBRARY.hotels[1].url;
         return PHOTO_LIBRARY.hotels[0].url;
       }
@@ -568,7 +577,7 @@ Important Notes:
       if (lower.includes('jungfrau') || lower.includes('snow') || lower.includes('peak') || lower.includes('glacier')) {
         return PHOTO_LIBRARY.alps[1].url;
       }
-      if (lower.includes('lake') || lower.includes('brienz') || lower.includes('interlaken')) {
+      if (lower.includes('lake') || lower.includes('brienz') || lower.includes('interlaken') || lower.includes('water') || lower.includes('falls') || lower.includes('coast') || lower.includes('whale')) {
         return PHOTO_LIBRARY.alps[2].url;
       }
       return PHOTO_LIBRARY.alps[0].url;
@@ -591,6 +600,7 @@ Important Notes:
       state.refCode = generateRefCode();
       state.createdDate = formatTodayDate();
       state.quotation = {
+        introLines: DEFAULT_INTRO_LINES,
         title: 'Bespoke Holiday Proposal',
         destinationTag: 'CUSTOM DESTINATION • NIGHTS / DAYS',
         clientName: 'Valued Guest',
@@ -649,30 +659,75 @@ Important Notes:
       showToast('Raw input cleared.');
     }
 
+    function inferDestinationLabel(text, days, hotels) {
+      const explicitMatch = text.match(/\b(sri lanka|switzerland|paris|france|bali|indonesia|dubai|uae|thailand|phuket|bangkok|vietnam|japan|maldives|singapore|malaysia|europe|kashmir|goa|rajasthan|kerala|himachal|andaman)\b/i);
+      if (explicitMatch) {
+        return explicitMatch[1].toUpperCase();
+      }
+      if (hotels.length && hotels[0].name) {
+        const parts = hotels[0].name.split(/[,|]/);
+        if (parts.length > 1) return parts[parts.length - 1].trim().toUpperCase();
+      }
+      if (days.length && days[0].title) {
+        const toMatch = days[0].title.match(/\b(?:to|in|at)\s+([A-Za-z\s]{2,25})/i);
+        if (toMatch) return toMatch[1].trim().toUpperCase();
+      }
+      return 'CURATED DESTINATION';
+    }
+
     function parseRawTextSmart(rawText) {
       const text = String(rawText || '').trim();
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^_+$/.test(l));
 
       const current = JSON.parse(JSON.stringify(state.quotation));
+      if (!current.introLines) current.introLines = DEFAULT_INTRO_LINES;
+
       let section = '';
       let foundMainPerPerson = false;
+      let explicitTitle = false;
+      let explicitTag = false;
+      const introCaptured = [];
       const parsedHotels = [];
       const parsedDays = [];
       const parsedInc = [];
       const parsedExc = [];
       const parsedNotes = [];
       const overviewLines = [];
-      const childRates = [];
+      const extraPricingLines = [];
+
+      const currencyRegex = /(inr|usd|eur|gbp|aed|sgd|thb|myr|vnd|jpy|₹|\$|€|£|rs\.?)/i;
 
       for (const line of lines) {
         const lower = line.toLowerCase();
 
-        if (/^package\s*title\s*:/i.test(line)) {
-          current.title = line.replace(/^package\s*title\s*:/i, '').trim() || current.title;
+        if (!section && !parsedDays.length && /^(dear\s+(sir|madam|guest|mr\.?|ms\.?|mrs\.?)|greetings\s+from|we\s+are\s+(so\s+grateful|pleased)|thank\s+you\s+so\s+much\s+once\s+again)/i.test(line)) {
+          introCaptured.push(line);
           continue;
         }
-        if (/^(destination\s*tag|duration|destination)\s*:/i.test(line)) {
-          current.destinationTag = line.replace(/^(destination\s*tag|duration|destination)\s*:/i, '').trim() || current.destinationTag;
+
+        if (/^(particulars\s+details|destination\s+sri\s+lanka|travel\s+period\s+|duration\s+\d+|group\s+size\s+|hotel\s+category\s+|transportation\s+|guide\s+|meal\s+plan\s+|pickup\s*&\s*drop\s+)/i.test(line)) {
+          if (/^destination\s+/i.test(line)) {
+            const val = line.replace(/^destination\s+/i, '').trim();
+            if (val && !explicitTag) current.destinationTag = val.toUpperCase();
+          } else if (/^travel\s+period\s+/i.test(line)) {
+            current.travelDates = line.replace(/^travel\s+period\s+/i, '').trim();
+          } else if (/^group\s+size\s+/i.test(line)) {
+            current.guests = line.replace(/^group\s+size\s+/i, '').trim();
+          } else if (/^duration\s+/i.test(line)) {
+            const dur = line.replace(/^duration\s+/i, '').trim();
+            if (dur && !explicitTag) current.destinationTag = `${current.destinationTag} • ${dur.toUpperCase()}`;
+          }
+          continue;
+        }
+
+        if (/^package\s*title\s*:/i.test(line)) {
+          current.title = line.replace(/^package\s*title\s*:/i, '').trim() || current.title;
+          explicitTitle = true;
+          continue;
+        }
+        if (/^(destination\s*tag|duration|destination|country)\s*:/i.test(line)) {
+          current.destinationTag = line.replace(/^(destination\s*tag|duration|destination|country)\s*:/i, '').trim() || current.destinationTag;
+          explicitTag = true;
           continue;
         }
         if (/^(prepared\s*for|client|guest\s*name)\s*:/i.test(line)) {
@@ -688,33 +743,39 @@ Important Notes:
           continue;
         }
 
-        if (/^(day\s*wise\s*plan|itinerary|day[\s-]*wise\s*itinerary)\s*:?$/i.test(line)) { section = 'itinerary'; continue; }
-        if (/^(overview|tour\s*overview|summary)\s*:?$/i.test(line)) { section = 'overview'; continue; }
-        if (/^(destination\s*&\s*hotel\s*details|hotels?|accommodation|stays?)/i.test(line)) { section = 'hotels'; continue; }
-        if (/^(pricing|cost|package\s*cost)\s*:?$/i.test(line)) { section = 'pricing'; continue; }
+        if (/^(day[\s-]*wise\s*(travel\s*)?(plan|itinerary)|itinerary)\s*:?$/i.test(line)) { section = 'itinerary'; continue; }
+        if (/^(tour\s*highlights|overview|tour\s*overview|summary)\s*:?$/i.test(line)) { section = 'overview'; continue; }
+        if (/^(hotel\s*accommodation|destination\s*&\s*hotel\s*details|hotels?|accommodation|stays?)/i.test(line)) { section = 'hotels'; continue; }
+        if (/^(package\s*cost|land\s*package\s*cost.*|pricing|cost|tariff)\s*:?$/i.test(line)) { section = 'pricing'; continue; }
         if (/^(value\s*additions?)\s*:?$/i.test(line)) { section = 'value_add'; continue; }
         if (/^(package\s*includes?|inclusions?|included)\s*:?$/i.test(line)) { section = 'inclusions'; continue; }
         if (/^(package\s*exclusions?|exclusions?|excluded)\s*:?$/i.test(line)) { section = 'exclusions'; continue; }
-        if (/^(entrance\s*supplement.*)/i.test(line)) { section = 'supplement'; parsedNotes.push(line); continue; }
-        if (/^(important\s*notes?|notes?|terms)\s*:?$/i.test(line)) { section = 'notes'; continue; }
+        if (/^(entrance\s*fees?\s*&\s*optional\s*activities|entrance\s*supplement.*)/i.test(line)) { section = 'supplement'; parsedNotes.push(line); continue; }
+        if (/^(important\s*notes?(\s*&\s*booking\s*conditions)?|notes?|terms|conditions)\s*:?$/i.test(line)) { section = 'notes'; continue; }
+        if (/^thank\s+you\s+for\s+choosing\s+journey\s+vida/i.test(line)) { parsedNotes.push(line); continue; }
+
+        if (/^(destination\s+hotel\s+nights\s+meal\s+plan|category\s+cost|attraction\s*\/\s*activity\s+cost)$/i.test(line)) {
+          continue;
+        }
 
         const dayMatch =
-          line.match(/^(day\s*\d+)\s*[:\-–]\s*(.+)$/i) ||
+          line.match(/^(day\s*\d+(?:\s*\|\s*[^:\-–]+)?)\s*[:\-–]?\s*(.*)$/i) ||
           line.match(/^(\d{1,2}(?:st|nd|rd|th)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)\s*[:\-–]\s*(.+)$/i);
 
         if (dayMatch) {
           section = 'itinerary';
-          const dayLabel = /^day\s*/i.test(dayMatch[1])
-            ? dayMatch[1].replace(/^day\s*/i, 'Day ')
-            : `Day ${parsedDays.length + 1} (${dayMatch[1].trim()})`;
-          const rest = dayMatch[2].trim();
+          const rawDay = dayMatch[1].trim();
+          const dayLabel = /^day\s*/i.test(rawDay)
+            ? rawDay.replace(/^day\s*0*(\d+)/i, 'Day $1')
+            : `Day ${parsedDays.length + 1} (${rawDay})`;
+          const rest = (dayMatch[2] || '').trim();
           const parts = rest.split(/\s+[-–]\s+/);
-          const dayTitle = parts[0] || rest;
-          const dayDesc = parts.slice(1).join(' - ') || rest;
+          const dayTitle = (parts[0] || rest || `Day ${parsedDays.length + 1} Plan`).trim();
+          const dayDesc = (parts.slice(1).join(' - ') || rest || '').trim();
           parsedDays.push({
             day: dayLabel,
-            title: dayTitle.trim(),
-            description: dayDesc.trim(),
+            title: dayTitle,
+            description: dayDesc,
             photo: pickPhotoByContext(`${dayTitle} ${dayDesc} ${current.destinationTag}`, 'destination')
           });
           continue;
@@ -722,20 +783,46 @@ Important Notes:
 
         const cleanItem = line.replace(/^[-•*●▪]\s*/, '').trim();
 
-        if (!foundMainPerPerson && /(price\s*per\s*person|per\s*person)/i.test(cleanItem) && /(inr|usd|eur|₹|\$|rs\.?)/i.test(cleanItem)) {
-          const valOnly = cleanItem.replace(/^price\s*per\s*person\s*(double\s*room)?\s*[:\-–]?\s*/i, '').trim();
+        if (section === 'itinerary' && parsedDays.length) {
+          const lastDay = parsedDays[parsedDays.length - 1];
+          if (/^places\s+to\s+visit\s*:?$/i.test(cleanItem) || /^places\s+to\s+visit\s*&\s*experiences\s*:?$/i.test(cleanItem)) {
+            lastDay.description = `${lastDay.description}${lastDay.description ? ' — ' : ''}Highlights:`.trim();
+          } else if (/^(overnight\s+stay|meals|important|note)\s*:/i.test(cleanItem)) {
+            lastDay.description = `${lastDay.description}${lastDay.description ? ' | ' : ''}${cleanItem}`.trim();
+          } else if (/^tour\s+concludes\s+with/i.test(cleanItem)) {
+            lastDay.description = `${lastDay.description}${lastDay.description ? ' ' : ''}${cleanItem}`.trim();
+          } else if (/^[-•*●▪]/.test(line)) {
+            lastDay.description = `${lastDay.description}${lastDay.description && !lastDay.description.endsWith(':') ? ', ' : ' '}${cleanItem}`.trim();
+          } else {
+            lastDay.description = `${lastDay.description}${lastDay.description ? ' ' : ''}${cleanItem}`.trim();
+          }
+          lastDay.photo = pickPhotoByContext(`${lastDay.title} ${lastDay.description} ${current.destinationTag}`, 'destination');
+          continue;
+        }
+
+        if (!explicitTitle && /grand\s+tour|luxury\s+escape|holiday\s+package/i.test(cleanItem) && cleanItem.length < 90) {
+          current.title = cleanItem;
+          explicitTitle = true;
+          continue;
+        }
+
+        const isPriceLine =
+          currencyRegex.test(cleanItem) &&
+          !/(water\s*bottle|mineral\s*water|complimentary|visa\s*fee|insurance|museum|temple|safari|hatchery|cruise|ride|ticket|entry|entrance|orphanage|lake|fort|boat)/i.test(cleanItem);
+
+        if (!foundMainPerPerson && isPriceLine && /(per\s*person|double\s*sharing|double\s*room|twin\s*sharing|adult)/i.test(cleanItem)) {
+          const valOnly = cleanItem.replace(/^(price\s*per\s*person\s*(double\s*room)?|adult\s*[-–—]\s*double\s*sharing|per\s*person)\s*[:\-–—]?\s*/i, '').trim();
           current.pricing.perPerson = valOnly || cleanItem;
           foundMainPerPerson = true;
           continue;
         }
 
-        if (/child\s*(with|no)\s*bed/i.test(cleanItem)) {
-          childRates.push(cleanItem);
-          continue;
-        }
-
-        if (/total\s*(package\s*)?(cost|price|amount)/i.test(cleanItem) && cleanItem.includes(':')) {
-          current.pricing.totalCost = cleanItem.split(':').slice(1).join(':').trim();
+        if (currencyRegex.test(cleanItem) && /(child|infant|single\s*supp|extra\s*adult|total\s*(package\s*)?(cost|price|amount))/i.test(cleanItem)) {
+          if (/total\s*(package\s*)?(cost|price|amount)/i.test(cleanItem) && cleanItem.includes(':')) {
+            current.pricing.totalCost = cleanItem.split(':').slice(1).join(':').trim();
+          } else {
+            extraPricingLines.push(cleanItem);
+          }
           continue;
         }
 
@@ -745,14 +832,24 @@ Important Notes:
         }
 
         if (section === 'hotels') {
-          const hParts = cleanItem.split('|').map(s => s.trim());
-          const nightsMatch = cleanItem.match(/(\d+\s*nights?)/i);
+          if (/^(hb:|bb:|fb:)/i.test(cleanItem)) {
+            parsedNotes.push(cleanItem);
+            continue;
+          }
+          const hParts = cleanItem.split(/\s*\|\s*|\s{2,}|\t+/).map(s => s.trim()).filter(Boolean);
+          const nightsMatch = cleanItem.match(/\b0?(\d+\s*nights?)\b/i);
           const mealMatch = cleanItem.match(/\b(HB|FB|BB|AP|CP|Half Board|Full Board|Breakfast)\b/i);
+          let hotelName = hParts[0] || cleanItem;
+          let cityTag = '';
+          if (hParts.length >= 2 && /^(kandy|nuwara\s*eliya|udawalawe|bentota|colombo|zurich|paris|ubud|seminyak|dubai)$/i.test(hParts[0]) && !/hotel|resort|spa|villa/i.test(hParts[0])) {
+            cityTag = hParts[0];
+            hotelName = hParts[1];
+          }
           parsedHotels.push({
-            name: hParts[0] || cleanItem,
-            nights: hParts[1] || (nightsMatch ? nightsMatch[1] : 'Stay Included'),
-            roomMeal: hParts[2] || (mealMatch ? `${mealMatch[0]} Meal Plan` : 'As per package'),
-            category: hParts[3] || '04 Star',
+            name: cityTag ? `${hotelName}, ${cityTag}` : hotelName,
+            nights: nightsMatch ? nightsMatch[1].replace(/^0+/, '') : (hParts[2] || 'Stay Included'),
+            roomMeal: mealMatch ? `${mealMatch[0].toUpperCase()} Meal Plan` : (hParts[3] || 'As per package'),
+            category: hParts[4] || '04 Star',
             photo: pickPhotoByContext(`${cleanItem} ${current.destinationTag}`, 'hotel')
           });
         } else if (section === 'inclusions') {
@@ -768,8 +865,8 @@ Important Notes:
         } else if (section === 'overview') {
           overviewLines.push(cleanItem);
         } else if (section === 'pricing') {
-          if (cleanItem && !/does not include entrance/i.test(cleanItem) && !/subject to availability/i.test(cleanItem)) {
-            childRates.push(cleanItem);
+          if (cleanItem && currencyRegex.test(cleanItem)) {
+            extraPricingLines.push(cleanItem);
           } else if (cleanItem) {
             parsedNotes.push(cleanItem);
           }
@@ -778,15 +875,25 @@ Important Notes:
         }
       }
 
-      if (childRates.length) {
-        current.pricing.totalCost = childRates.join(' | ');
+      if (introCaptured.length) {
+        current.introLines = introCaptured.join('\n');
       }
 
-      if (parsedDays.length && (!current.title || current.title === 'Grand Swiss Alps & Romantic Paris Panorama' || current.title === 'Bespoke Holiday Proposal')) {
-        const firstDate = parsedDays[0].day;
-        const lastDate = parsedDays[parsedDays.length - 1].day;
-        current.title = `Sri Lanka Curated Holiday (${firstDate} – ${lastDate})`;
-        current.destinationTag = `SRI LANKA • ${parsedHotels.reduce((acc, h) => acc + (parseInt(h.nights, 10) || 0), 0) || 7} NIGHTS / ${parsedDays.length} DAYS`;
+      if (extraPricingLines.length) {
+        current.pricing.totalCost = extraPricingLines.join(' | ');
+      }
+
+      const destLabel = inferDestinationLabel(text, parsedDays, parsedHotels);
+      const totalNights = parsedHotels.reduce((acc, h) => acc + (parseInt(h.nights, 10) || 0), 0) || (parsedDays.length > 1 ? parsedDays.length - 1 : 0);
+
+      if (!explicitTitle && parsedDays.length) {
+        current.title = `${destLabel.charAt(0) + destLabel.slice(1).toLowerCase()} Curated Holiday (${parsedDays[0].day} – ${parsedDays[parsedDays.length - 1].day})`;
+      }
+      if (!explicitTag && (parsedDays.length || totalNights)) {
+        const parts = [destLabel];
+        if (totalNights) parts.push(`${totalNights} NIGHTS`);
+        if (parsedDays.length) parts.push(`${parsedDays.length} DAYS`);
+        current.destinationTag = parts.join(' • ');
       }
 
       if (overviewLines.length) current.overview = overviewLines.join(' ');
@@ -831,6 +938,13 @@ Important Notes:
 
       if (state.activeTab === 'basics') {
         el.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-semibold text-slate-700">Journey Vida Welcome / Intro Lines</label>
+              <button type="button" onclick="qUpdateField('introLines', DEFAULT_INTRO_LINES)" class="text-[#063168] font-semibold hover:underline">Reset Default</button>
+            </div>
+            <textarea rows="5" oninput="qUpdateField('introLines', this.value)" class="w-full rounded-lg border border-slate-300 p-2.5 leading-relaxed">${escapeHtml(q.introLines || DEFAULT_INTRO_LINES)}</textarea>
+          </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Package Title</label>
             <input type="text" value="${escapeHtml(q.title)}" oninput="qUpdateField('title', this.value)" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
@@ -1022,6 +1136,11 @@ Important Notes:
       document.getElementById('brand-logo-container').innerHTML = getLogoHtml();
       document.getElementById('preview-meta-bar').textContent = `Ref: ${state.refCode} • ${state.createdDate}`;
 
+      const introParagraphs = String(q.introLines || '')
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+
       const doc = document.getElementById('quotation-document');
       doc.innerHTML = `
         <!-- Letterhead -->
@@ -1033,6 +1152,13 @@ Important Notes:
             <div>${escapeHtml(AGENCY_INFO.phone)} &bull; ${escapeHtml(AGENCY_INFO.email)}</div>
           </div>
         </div>
+
+        <!-- Journey Vida Greeting / Introduction -->
+        ${introParagraphs.length ? `
+          <div class="px-6 py-4 bg-[#faf8f4] border-b border-slate-200 text-xs sm:text-[13px] text-slate-700 space-y-2 leading-relaxed print-break-inside-avoid">
+            ${introParagraphs.map(line => `<p>${escapeHtml(line)}</p>`).join('')}
+          </div>
+        ` : ''}
 
         <!-- Hero Banner -->
         <div class="relative h-64 sm:h-72 bg-slate-900 overflow-hidden print-break-inside-avoid">
@@ -1267,7 +1393,7 @@ Important Notes:
         if (parsed.quotation) {
           state.refCode = parsed.refCode || state.refCode;
           state.createdDate = parsed.createdDate || state.createdDate;
-          state.quotation = parsed.quotation;
+          state.quotation = Object.assign({ introLines: DEFAULT_INTRO_LINES }, parsed.quotation);
           if (typeof parsed.rawText === 'string') {
             document.getElementById('raw-input-textarea').value = parsed.rawText;
           }
@@ -1283,6 +1409,8 @@ Important Notes:
       const q = state.quotation;
       const lines = [
         `*${AGENCY_INFO.name}* — _${AGENCY_INFO.tagline}_`,
+        ...(q.introLines ? q.introLines.split(/\r?\n/).map(l => l.trim()).filter(Boolean) : []),
+        '',
         `*${q.title}*`,
         `${q.destinationTag}`,
         `Prepared For: ${q.clientName} | Dates: ${q.travelDates} | Guests: ${q.guests}`,
