@@ -655,13 +655,14 @@ Important Notes:
 
       const current = JSON.parse(JSON.stringify(state.quotation));
       let section = '';
+      let foundMainPerPerson = false;
       const parsedHotels = [];
       const parsedDays = [];
       const parsedInc = [];
       const parsedExc = [];
       const parsedNotes = [];
       const overviewLines = [];
-      const pricingLines = [];
+      const childRates = [];
 
       for (const line of lines) {
         const lower = line.toLowerCase();
@@ -721,19 +722,23 @@ Important Notes:
 
         const cleanItem = line.replace(/^[-•*●▪]\s*/, '').trim();
 
-        if (/price\s*per\s*person|per\s*person/i.test(cleanItem)) {
-          current.pricing.perPerson = cleanItem.replace(/^price\s*per\s*person\s*(double\s*room)?\s*[:\-–]?\s*/i, '').trim() || cleanItem;
-          pricingLines.push(cleanItem);
+        if (!foundMainPerPerson && /(price\s*per\s*person|per\s*person)/i.test(cleanItem) && /(inr|usd|eur|₹|\$|rs\.?)/i.test(cleanItem)) {
+          const valOnly = cleanItem.replace(/^price\s*per\s*person\s*(double\s*room)?\s*[:\-–]?\s*/i, '').trim();
+          current.pricing.perPerson = valOnly || cleanItem;
+          foundMainPerPerson = true;
           continue;
         }
+
         if (/child\s*(with|no)\s*bed/i.test(cleanItem)) {
-          pricingLines.push(cleanItem);
+          childRates.push(cleanItem);
           continue;
         }
+
         if (/total\s*(package\s*)?(cost|price|amount)/i.test(cleanItem) && cleanItem.includes(':')) {
           current.pricing.totalCost = cleanItem.split(':').slice(1).join(':').trim();
           continue;
         }
+
         if (/(gst|tcs|tax|rates\s*indicated)/i.test(cleanItem)) {
           current.pricing.taxNote = cleanItem.includes(':') ? cleanItem.split(':').slice(1).join(':').trim() : cleanItem;
           continue;
@@ -763,10 +768,18 @@ Important Notes:
         } else if (section === 'overview') {
           overviewLines.push(cleanItem);
         } else if (section === 'pricing') {
-          if (cleanItem) pricingLines.push(cleanItem);
+          if (cleanItem && !/does not include entrance/i.test(cleanItem) && !/subject to availability/i.test(cleanItem)) {
+            childRates.push(cleanItem);
+          } else if (cleanItem) {
+            parsedNotes.push(cleanItem);
+          }
         } else if (!lower.includes(':')) {
           overviewLines.push(cleanItem);
         }
+      }
+
+      if (childRates.length) {
+        current.pricing.totalCost = childRates.join(' | ');
       }
 
       if (parsedDays.length && (!current.title || current.title === 'Grand Swiss Alps & Romantic Paris Panorama' || current.title === 'Bespoke Holiday Proposal')) {
@@ -774,10 +787,6 @@ Important Notes:
         const lastDate = parsedDays[parsedDays.length - 1].day;
         current.title = `Sri Lanka Curated Holiday (${firstDate} – ${lastDate})`;
         current.destinationTag = `SRI LANKA • ${parsedHotels.reduce((acc, h) => acc + (parseInt(h.nights, 10) || 0), 0) || 7} NIGHTS / ${parsedDays.length} DAYS`;
-      }
-
-      if (pricingLines.length > 1 && current.pricing.totalCost === 'INR 4,90,000') {
-        current.pricing.totalCost = pricingLines.slice(1).join(' | ');
       }
 
       if (overviewLines.length) current.overview = overviewLines.join(' ');
