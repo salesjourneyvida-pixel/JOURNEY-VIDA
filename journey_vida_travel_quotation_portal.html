@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Journey Vida — Luxury Travel Quotation Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            jv: {
+              navy: '#063168',
+              navyDark: '#04224A',
+              navyLight: '#EBF1F8',
+              sage: '#768C63',
+              sageDark: '#5C6F4C',
+              sageLight: '#F1F5EE',
+              sand: '#F8FAFC',
+              ink: '#1E293B'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F3F4F6;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Print Stylesheet for Crisp Multi-Page Luxury Brochure PDF */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body, html {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #app-shell {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      #preview-pane {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+      #quotation-document {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        border-radius: 0 !important;
+      }
+      .page-break-inside-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-jv-ink font-sans antialiased selection:bg-jv-navy selection:text-white">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white text-jv-navy shadow-md sticky top-0 z-40 no-print border-b-2 border-jv-sage">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity with Official Journey Vida Emblem -->
+      <div class="flex items-center gap-3">
+        <div id="header-logo-container" class="flex items-center gap-2.5">
+          <!-- Custom High-Precision SVG Emblem matching Journey Vida Logo -->
+          <svg class="w-11 h-11 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Sage Olive Letter J -->
+            <path d="M54 22H86V74C86 91.6731 71.6731 106 54 106C36.3269 106 22 91.6731 22 74V66H38V74C38 82.8366 45.1634 90 54 90C62.8366 90 70 82.8366 70 74V36H54V22Z" fill="#768C63"/>
+            <!-- Sage Secondary Swoosh -->
+            <path d="M40 68C60 76 86 67 104 42C92 64 68 78 44 74L40 68Z" fill="#768C63"/>
+            <!-- Deep Navy Soaring Airplane & Swoosh -->
+            <path d="M18 42L52 49L44 57L32 55L26 67L20 64L24 51L14 45L18 42Z" fill="#063168"/>
+            <path d="M27 52C48 73 84 71 106 38C90 67 56 80 28 60L27 52Z" fill="#063168"/>
+          </svg>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-sans font-bold text-xl sm:text-2xl tracking-tight text-jv-navy leading-none">Journey Vida</h1>
+              <span class="text-[10px] font-bold uppercase tracking-wider bg-jv-sageLight text-jv-sageDark border border-jv-sage/40 px-2 py-0.5 rounded-full">
+                Free Portal
+              </span>
+            </div>
+            <p class="text-[11px] font-medium text-jv-sageDark tracking-wide mt-0.5">Elevate Your Travel Experience</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile / Tablet View Mode Switcher -->
+      <div class="flex lg:hidden bg-jv-navyLight p-1 rounded-xl border border-slate-200">
+        <button id="tab-btn-editor" onclick="switchMobileTab('editor')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-jv-navy text-white shadow">
+          1. Extractor & Editor
+        </button>
+        <button id="tab-btn-preview" onclick="switchMobileTab('preview')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-jv-navy hover:bg-white/60">
+          2. Live Quotation
+        </button>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-jv-sageLight hover:bg-jv-sage/20 text-jv-sageDark border border-jv-sage/40 cursor-pointer transition" title="Upload your PNG logo file to replace the default emblem">
+          <span>🖼️ Upload Logo</span>
+          <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+        </label>
+
+        <button onclick="saveDraftToBrowser()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition" title="Save current quotation in browser">
+          <span>💾 Save Draft</span>
+        </button>
+
+        <button onclick="openApiModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-jv-navyLight hover:bg-blue-100 text-jv-navy border border-blue-200 transition" title="Optional: Connect free Google Gemini API Key">
+          <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-jv-sage"></span>
+          <span id="ai-status-label">Free Smart Parser</span>
+        </button>
+
+        <button onclick="copyWhatsAppSummary()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-jv-sage hover:bg-jv-sageDark text-white shadow transition">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+          <span>Copy WhatsApp Quote</span>
+        </button>
+
+        <button onclick="printQuotation()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-jv-navy hover:bg-jv-navyDark text-white shadow-md transition">
+          <svg class="w-4 h-4 text-jv-sageLight" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span>Print / Save PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Split Studio -->
+  <main class="max-w-[1600px] mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    
+    <!-- LEFT PANE: Raw Data Extractor & Interactive Editor -->
+    <section id="editor-pane" class="lg:col-span-5 space-y-5 no-print">
+      
+      <!-- Step 1: Raw Data Paste & Auto-Extraction Box -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-jv-navy px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-white">
+            <span class="w-6 h-6 rounded-full bg-jv-sage text-white font-bold text-xs flex items-center justify-center">1</span>
+            <h2 class="font-semibold text-sm tracking-wide">Paste Raw Supplier Data / WhatsApp / Email</h2>
+          </div>
+          
+          <!-- Sample Data Loader -->
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] text-blue-200">Sample:</span>
+            <select id="sample-selector" onchange="loadSampleRawData(this.value)" class="bg-jv-navyDark text-white text-xs rounded-lg px-2.5 py-1 border border-blue-700 focus:outline-none focus:border-jv-sage cursor-pointer">
+              <option value="bali">🌴 Bali 6D/5N Luxury</option>
+              <option value="europe">🏔️ Swiss & Paris 7D/6N</option>
+              <option value="kashmir">❄️ Kashmir Family 5D/4N</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <textarea id="raw-input-text" rows="7" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs sm:text-sm text-slate-800 focus:bg-white focus:border-jv-navy focus:ring-2 focus:ring-jv-navy/15 outline-none transition font-mono leading-relaxed" placeholder="Paste messy supplier itinerary, WhatsApp forward, hotel details, rates, inclusions & exclusions here..."></textarea>
+          
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button onclick="document.getElementById('raw-input-text').value=''" class="text-xs text-slate-500 hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition">
+                Clear
+              </button>
+              <button onclick="loadDraftFromBrowser()" class="text-xs text-jv-navy hover:underline px-2 py-1.5">
+                Load Saved Draft
+              </button>
+            </div>
+
+            <button id="extract-btn" onclick="extractQuotationData()" class="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-jv-navy hover:bg-jv-navyDark text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-md hover:shadow-lg transition cursor-pointer">
+              <svg class="w-4 h-4 text-jv-sageLight" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span>Extract & Generate Quotation</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Structured Data Editor Accordions -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-jv-sage text-white font-bold text-xs flex items-center justify-center">2</span>
+            <h2 class="font-semibold text-sm text-jv-navy">Refine Extracted Quotation Details</h2>
+          </div>
+          <span class="text-[11px] text-slate-400">Live updates preview →</span>
+        </div>
+
+        <!-- Basic Trip Metadata -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-jv-navy">Trip & Client Basics</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Package Title</label>
+              <input type="text" id="edit-title" oninput="updateStateField('title', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-jv-navy outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Prepared For (Client Name)</label>
+              <input type="text" id="edit-client" oninput="updateStateField('clientName', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-jv-navy outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Destination / Region</label>
+              <input type="text" id="edit-destination" oninput="updateStateField('destination', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-jv-navy outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Travel Dates</label>
+              <input type="text" id="edit-dates" oninput="updateStateField('travelDates', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-jv-navy outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Duration & Pax</label>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" id="edit-duration" oninput="updateStateField('duration', this.value)" placeholder="5N / 6D" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-jv-navy outline-none" />
+                <input type="text" id="edit-pax" oninput="updateStateField('pax', this.value)" placeholder="2 Adults" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-jv-navy outline-none" />
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Cover Banner Photo</label>
+              <div class="flex gap-2">
+                <input type="text" id="edit-cover" oninput="updateStateField('coverImage', this.value)" class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:border-jv-navy outline-none" />
+                <button onclick="openPhotoPicker('cover', 0)" class="px-3 py-1.5 rounded-xl bg-jv-navyLight text-jv-navy hover:bg-blue-100 text-xs font-semibold whitespace-nowrap">
+                  🖼️ Swap Photo
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tour Overview -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-jv-navy">Tour Overview</h3>
+          <textarea id="edit-overview" rows="3" oninput="updateStateField('overview', this.value)" class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm focus:border-jv-navy outline-none leading-relaxed"></textarea>
+        </div>
+
+        <!-- Hotels Editor -->
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-jv-navy">Hotels & Resorts (Auto-Captured Photos)</h3>
+            <button onclick="addHotel()" class="text-xs font-semibold text-jv-navy hover:bg-blue-100 bg-jv-navyLight px-2.5 py-1 rounded-lg">+ Add Hotel</button>
+          </div>
+          <div id="hotels-editor-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Day-Wise Itinerary Editor -->
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-jv-navy">Day-Wise Itinerary & Destination Visuals</h3>
+            <button onclick="addItineraryDay()" class="text-xs font-semibold text-jv-navy hover:bg-blue-100 bg-jv-navyLight px-2.5 py-1 rounded-lg">+ Add Day</button>
+          </div>
+          <div id="itinerary-editor-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Pricing Breakdown Editor -->
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-jv-navy">Pricing & Package Investment</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Currency</label>
+              <select id="edit-currency" onchange="updatePricingField('currency', this.value)" class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm bg-white focus:border-jv-navy outline-none">
+                <option value="INR (₹)">INR (₹)</option>
+                <option value="USD ($)">USD ($)</option>
+                <option value="EUR (€)">EUR (€)</option>
+                <option value="AED">AED</option>
+                <option value="GBP (£)">GBP (£)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Per Adult Rate</label>
+              <input type="text" id="edit-per-adult" oninput="updatePricingField('perAdult', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-jv-navy outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Per Child Rate</label>
+              <input type="text" id="edit-per-child" oninput="updatePricingField('perChild', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-jv-navy outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Taxes / GST / TCS</label>
+              <input type="text" id="edit-taxes" oninput="updatePricingField('taxes', this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-jv-navy outline-none" />
+            </div>
+            <div class="col-span-2 sm:col-span-4">
+              <label class="block text-[11px] font-medium text-slate-500 mb-1">Grand Total Package Price</label>
+              <input type="text" id="edit-total-price" oninput="updatePricingField('totalPrice', this.value)" class="w-full rounded-xl border border-jv-sage bg-jv-sageLight/60 px-3 py-2 text-sm font-bold text-jv-navy focus:border-jv-navy outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Inclusions, Exclusions & Important Notes -->
+        <div class="space-y-3 pt-2 border-t border-slate-100">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-jv-navy">Inclusions, Exclusions & Notes (One per line)</h3>
+          <div>
+            <label class="block text-[11px] font-semibold text-jv-sageDark mb-1">✓ Package Inclusions</label>
+            <textarea id="edit-inclusions" rows="4" oninput="updateListField('inclusions', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs focus:border-jv-navy outline-none leading-relaxed"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-rose-700 mb-1">✕ Package Exclusions</label>
+            <textarea id="edit-exclusions" rows="3" oninput="updateListField('exclusions', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs focus:border-jv-navy outline-none leading-relaxed"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-jv-navy mb-1">! Important Notes & Policies</label>
+            <textarea id="edit-notes" rows="3" oninput="updateListField('notes', this.value)" class="w-full rounded-xl border border-slate-300 p-2.5 text-xs focus:border-jv-navy outline-none leading-relaxed"></textarea>
+          </div>
+        </div>
+
+        <!-- Agency Footer Contact Details -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-jv-navy">Journey Vida Specialist Contact</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="edit-agent-name" oninput="updateAgentField('name', this.value)" placeholder="Consultant Name" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:border-jv-navy outline-none" />
+            <input type="text" id="edit-agent-phone" oninput="updateAgentField('phone', this.value)" placeholder="+91 99981 99921" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:border-jv-navy outline-none" />
+            <input type="text" id="edit-agent-email" oninput="updateAgentField('email', this.value)" placeholder="shweta@journeyvida.com" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:border-jv-navy outline-none" />
+            <input type="text" id="edit-agent-website" oninput="updateAgentField('website', this.value)" placeholder="www.journeyvida.com" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:border-jv-navy outline-none" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: Live Luxury Quotation Brochure Preview -->
+    <section id="preview-pane" class="hidden lg:block lg:col-span-7">
+      <div class="flex items-center justify-between mb-2.5 px-1 no-print">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-jv-sage animate-pulse"></span>
+          Live Client Quotation Preview
+        </span>
+        <span class="text-xs text-slate-400">Ref: <span id="prev-quote-ref">JV-2026-804</span> • <span id="prev-quote-date"></span></span>
+      </div>
+
+      <!-- Printable Luxury Brochure Sheet -->
+      <div id="quotation-document" class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+        
+        <!-- Official Journey Vida Letterhead Top Bar -->
+        <div class="bg-white px-5 sm:px-8 py-4 border-b-2 border-jv-sage flex flex-wrap items-center justify-between gap-4">
+          <div id="brochure-logo-slot" class="flex items-center gap-3">
+            <!-- SVG Emblem matching uploaded Journey Vida logo -->
+            <svg class="w-12 h-12 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M54 22H86V74C86 91.6731 71.6731 106 54 106C36.3269 106 22 91.6731 22 74V66H38V74C38 82.8366 45.1634 90 54 90C62.8366 90 70 82.8366 70 74V36H54V22Z" fill="#768C63"/>
+              <path d="M40 68C60 76 86 67 104 42C92 64 68 78 44 74L40 68Z" fill="#768C63"/>
+              <path d="M18 42L52 49L44 57L32 55L26 67L20 64L24 51L14 45L18 42Z" fill="#063168"/>
+              <path d="M27 52C48 73 84 71 106 38C90 67 56 80 28 60L27 52Z" fill="#063168"/>
+            </svg>
+            <div>
+              <div class="font-sans font-bold text-xl sm:text-2xl text-jv-navy tracking-tight leading-none">Journey Vida</div>
+              <div class="text-[11px] font-medium text-jv-sageDark tracking-wider uppercase mt-1">Elevate Your Travel Experience</div>
+            </div>
+          </div>
+
+          <div class="text-left sm:text-right text-xs space-y-0.5">
+            <div class="inline-block bg-jv-navy text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full mb-1">
+              Curated Travel Proposal
+            </div>
+            <div class="text-slate-600 font-medium">🌐 <span id="prev-top-website">www.journeyvida.com</span></div>
+            <div class="text-slate-600">📞 <span id="prev-top-phone">+91 99981 99921</span></div>
+          </div>
+        </div>
+
+        <!-- Cover Hero Banner -->
+        <div class="relative h-64 sm:h-76 w-full bg-jv-navyDark overflow-hidden">
+          <img id="prev-cover-img" src="" alt="Destination Cover" onerror="handleImageFallback(this)" class="w-full h-full object-cover opacity-90" />
+          <div class="absolute inset-0 bg-gradient-to-t from-jv-navyDark/95 via-jv-navyDark/40 to-transparent"></div>
+
+          <!-- Hero Title & Client Meta -->
+          <div class="absolute bottom-0 inset-x-0 p-5 sm:p-8 text-white">
+            <div class="inline-flex items-center gap-2 text-xs font-bold text-white bg-jv-sage/90 px-3 py-1 rounded-full uppercase tracking-widest mb-2.5 shadow-sm">
+              <span id="prev-destination">BALI, INDONESIA</span>
+              <span>•</span>
+              <span id="prev-duration">5 Nights / 6 Days</span>
+            </div>
+            <h1 id="prev-title" class="font-serif text-2xl sm:text-4xl font-bold leading-tight text-white mb-3">
+              Enchanting Bali Private Pool Villa Escape
+            </h1>
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs sm:text-sm text-blue-100 border-t border-white/20 pt-3">
+              <div><span class="text-blue-200">Prepared For:</span> <strong id="prev-client" class="text-white font-semibold">Mr. & Mrs. Aarav Sharma</strong></div>
+              <div><span class="text-blue-200">Travel Dates:</span> <strong id="prev-dates" class="text-white font-semibold">15 Oct – 20 Oct 2026</strong></div>
+              <div><span class="text-blue-200">Guests:</span> <strong id="prev-pax" class="text-white font-semibold">2 Adults</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Brochure Body Content -->
+        <div class="p-5 sm:p-8 space-y-8">
+          
+          <!-- Tour Overview Section -->
+          <div class="bg-jv-sageLight/60 border border-jv-sage/40 rounded-2xl p-5 page-break-inside-avoid">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-1.5 h-5 rounded-full bg-jv-sage"></span>
+              <h2 class="font-serif text-lg font-bold text-jv-navy">Tour Overview & Experience Highlights</h2>
+            </div>
+            <p id="prev-overview" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <!-- Accommodation / Hotels Section -->
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 rounded-full bg-jv-navy"></span>
+                <h2 class="font-serif text-lg font-bold text-jv-navy">Handpicked Accommodations</h2>
+              </div>
+              <span class="text-xs font-medium text-jv-sageDark">Verified Stays</span>
+            </div>
+            <div id="prev-hotels-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- Day-by-Day Visual Itinerary Section -->
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 rounded-full bg-jv-sage"></span>
+                <h2 class="font-serif text-lg font-bold text-jv-navy">Day-by-Day Curated Itinerary</h2>
+              </div>
+              <span class="text-xs font-medium text-jv-sageDark">Sightseeing & Transfers</span>
+            </div>
+            <div id="prev-itinerary-list" class="space-y-4"></div>
+          </div>
+
+          <!-- Investment / Pricing Box -->
+          <div class="bg-gradient-to-br from-jv-navy to-jv-navyDark text-white rounded-2xl p-5 sm:p-6 shadow-md page-break-inside-avoid border-b-4 border-jv-sage">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-blue-800/80 pb-4 mb-4">
+              <div>
+                <span class="text-[11px] uppercase tracking-widest text-jv-sageLight font-semibold">Quotation Summary</span>
+                <h2 class="font-serif text-xl font-bold text-white">Package Investment Breakdown</h2>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-blue-200">Grand Total Package Cost</div>
+                <div id="prev-total-price" class="text-2xl sm:text-3xl font-bold text-white">₹ 1,24,500</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                <div class="text-blue-200 mb-0.5">Per Adult (Twin/Double)</div>
+                <div id="prev-per-adult" class="text-base font-bold text-white">₹ 59,250</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                <div class="text-blue-200 mb-0.5">Per Child (With/Without Bed)</div>
+                <div id="prev-per-child" class="text-base font-bold text-white">On Request</div>
+              </div>
+              <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                <div class="text-blue-200 mb-0.5">Applicable Taxes / GST / TCS</div>
+                <div id="prev-taxes" class="text-base font-bold text-white">₹ 6,000 (5% GST Incl.)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inclusions & Exclusions 2-Column Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 page-break-inside-avoid">
+            <!-- Inclusions -->
+            <div class="bg-jv-sageLight/70 border border-jv-sage/40 rounded-2xl p-5">
+              <h3 class="font-serif font-bold text-base text-jv-navy mb-3 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-jv-sage text-white text-xs flex items-center justify-center">✓</span>
+                What's Included
+              </h3>
+              <ul id="prev-inclusions-list" class="space-y-2 text-xs sm:text-sm text-slate-700"></ul>
+            </div>
+
+            <!-- Exclusions -->
+            <div class="bg-rose-50/50 border border-rose-200 rounded-2xl p-5">
+              <h3 class="font-serif font-bold text-base text-rose-900 mb-3 flex items-center gap-2">
+                <span class="w-5 h-5 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center">✕</span>
+                What's Excluded
+              </h3>
+              <ul id="prev-exclusions-list" class="space-y-2 text-xs sm:text-sm text-slate-700"></ul>
+            </div>
+          </div>
+
+          <!-- Important Notes & Terms -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 page-break-inside-avoid">
+            <h3 class="font-serif font-bold text-base text-jv-navy mb-2.5 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-jv-navy text-white text-xs font-bold flex items-center justify-center">!</span>
+              Important Notes & Booking Terms
+            </h3>
+            <ul id="prev-notes-list" class="space-y-1.5 text-xs text-slate-600 list-disc pl-4"></ul>
+          </div>
+
+          <!-- Official Journey Vida Branded Footer with Shweta Modi's Details -->
+          <footer class="border-t-2 border-jv-navy pt-5 bg-jv-navyLight/40 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-700 page-break-inside-avoid">
+            <div id="footer-logo-slot" class="flex items-center gap-3">
+              <svg class="w-11 h-11 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M54 22H86V74C86 91.6731 71.6731 106 54 106C36.3269 106 22 91.6731 22 74V66H38V74C38 82.8366 45.1634 90 54 90C62.8366 90 70 82.8366 70 74V36H54V22Z" fill="#768C63"/>
+                <path d="M40 68C60 76 86 67 104 42C92 64 68 78 44 74L40 68Z" fill="#768C63"/>
+                <path d="M18 42L52 49L44 57L32 55L26 67L20 64L24 51L14 45L18 42Z" fill="#063168"/>
+                <path d="M27 52C48 73 84 71 106 38C90 67 56 80 28 60L27 52Z" fill="#063168"/>
+              </svg>
+              <div>
+                <div class="font-sans font-bold text-base text-jv-navy tracking-tight">JOURNEY VIDA</div>
+                <div class="text-[11px] font-medium text-jv-sageDark uppercase tracking-wider">Elevate Your Travel Experience</div>
+                <a id="prev-agent-website-link" href="https://www.journeyvida.com" target="_blank" class="text-[11px] text-jv-navy font-semibold hover:underline mt-0.5 inline-block">
+                  www.journeyvida.com
+                </a>
+              </div>
+            </div>
+
+            <div class="sm:text-right space-y-1">
+              <div class="text-[11px] uppercase tracking-wider text-jv-sageDark font-bold">Curated By</div>
+              <div id="prev-agent-name" class="font-bold text-sm text-jv-navy tracking-wide uppercase">SHWETA MODI</div>
+              <div class="flex flex-wrap sm:justify-end gap-x-3 gap-y-1 text-slate-700 font-medium">
+                <span>📞 <span id="prev-agent-phone">+91 99981 99921</span></span>
+                <span>✉️ <span id="prev-agent-email">shweta@journeyvida.com</span></span>
+              </div>
+              <div class="text-[10px] text-slate-400 pt-1">Rates & room availability are dynamic and subject to confirmation at the time of booking.</div>
+            </div>
+          </footer>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: Free Gemini API Key Settings (Optional AI Upgrade) -->
+  <div id="api-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif font-bold text-lg text-jv-navy">Parser Engine Settings (100% Free)</h3>
+        <button onclick="closeApiModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Journey Vida includes a built-in <strong>Offline Smart Parser</strong> that works instantly with zero setup. Optionally, paste a free <strong>Google Gemini API Key</strong> (from Google AI Studio) for deep AI rewriting of messy supplier text.
+      </p>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">Google Gemini API Key (Stored locally in your browser)</label>
+        <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-jv-navy outline-none" />
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <button onclick="clearGeminiKey()" class="text-xs text-rose-600 hover:underline">Remove Key (Use Free Smart Parser)</button>
+        <div class="flex gap-2">
+          <button onclick="closeApiModal()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button onclick="saveGeminiKey()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-jv-navy text-white hover:bg-jv-navyDark">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Automatic Photo Capture & Gallery Picker -->
+  <div id="photo-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="font-serif font-bold text-lg text-jv-navy">Select or Upload High-Resolution Photo</h3>
+          <p class="text-xs text-slate-500">Pick from curated destination & luxury hotel gallery or paste/upload your own</p>
+        </div>
+        <button onclick="closePhotoModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <!-- Search / Filter Curated Gallery -->
+      <div class="flex flex-wrap gap-2">
+        <input type="text" id="photo-search-input" oninput="renderPhotoGallery(this.value)" placeholder="Filter photos (e.g. Bali, Ubud, Kashmir, Swiss, Paris, Hotel, Villa)..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-jv-navy outline-none" />
+        <label class="px-3.5 py-2 rounded-xl bg-jv-sageLight text-jv-sageDark hover:bg-jv-sage/20 text-xs font-semibold cursor-pointer flex items-center gap-1.5 border border-jv-sage/40">
+          <span>📁 Upload Local Image</span>
+          <input type="file" accept="image/*" onchange="handleLocalImageUpload(event)" class="hidden" />
+        </label>
+      </div>
+
+      <!-- Curated Grid -->
+      <div id="photo-gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto pr-1 flex-1 min-h-[220px]"></div>
+
+      <!-- Direct Custom Image URL -->
+      <div class="pt-2 border-t border-slate-100 flex gap-2">
+        <input type="text" id="custom-photo-url" placeholder="Or paste any direct image URL (https://...)..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:border-jv-navy outline-none" />
+        <button onclick="applyCustomPhotoUrl()" class="px-4 py-2 rounded-xl bg-jv-navy text-white text-xs font-semibold hover:bg-jv-navyDark">Apply URL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. CURATED HIGH-RESOLUTION PHOTO BANK (ZERO-COST, RELIABLE UNSPLASH URLS)
+    // =========================================================================
+    const PHOTO_BANK = [
+      // Bali & Tropical Resorts
+      { tags: ['bali', 'ubud', 'villa', 'pool', 'jungle', 'resort', 'hotel'], label: 'Ubud Infinity Jungle Villa', url: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1000&q=80' },
+      { tags: ['bali', 'nusa penida', 'beach', 'cliff', 'ocean', 'island'], label: 'Nusa Penida Emerald Cliffs', url: 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1000&q=80' },
+      { tags: ['bali', 'temple', 'tanah lot', 'ulun danu', 'culture'], label: 'Bali Sacred Water Temple', url: 'https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=1000&q=80' },
+      { tags: ['bali', 'seminyak', 'kuta', 'resort', 'hotel', 'luxury'], label: 'Seminyak Beachfront Resort', url: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80' },
+      { tags: ['bali', 'tegallalang', 'rice terrace', 'swing', 'ubud'], label: 'Tegallalang Emerald Terraces', url: 'https://images.unsplash.com/photo-1512100356356-de1b84283e18?auto=format&fit=crop&w=1000&q=80' },
+
+      // Kashmir & Himalayas
+      { tags: ['kashmir', 'srinagar', 'dal lake', 'shikara', 'houseboat', 'india'], label: 'Srinagar Dal Lake & Shikara', url: 'https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=1000&q=80' },
+      { tags: ['kashmir', 'gulmarg', 'pahalgam', 'snow', 'mountain', 'valley'], label: 'Gulmarg Snow-Capped Pines', url: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1000&q=80' },
+
+      // Europe (Switzerland, Paris, Italy)
+      { tags: ['swiss', 'switzerland', 'interlaken', 'jungfrau', 'alps', 'mountain', 'snow'], label: 'Swiss Alps & Interlaken Peaks', url: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=1000&q=80' },
+      { tags: ['paris', 'france', 'eiffel', 'europe', 'romantic'], label: 'Paris Eiffel Tower Vista', url: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1000&q=80' },
+      { tags: ['lucerne', 'swiss', 'lake', 'chapel bridge', 'europe'], label: 'Lake Lucerne & Alpine Town', url: 'https://images.unsplash.com/photo-1527668752968-14dc70a27c95?auto=format&fit=crop&w=1000&q=80' },
+      { tags: ['europe', 'hotel', 'boutique', 'suite', 'chalet'], label: 'European Boutique Alpine Hotel', url: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1000&q=80' },
+
+      // Dubai & Middle East
+      { tags: ['dubai', 'burj khalifa', 'skyline', 'downtown', 'city'], label: 'Dubai Skyline & Burj Khalifa', url: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1000&q=80' },
+      { tags: ['dubai', 'desert', 'safari', 'dunes', 'arabian'], label: 'Arabian Desert Sunset Safari', url: 'https://images.unsplash.com/photo-1451337516015-6b6e9a44a8a3?auto=format&fit=crop&w=1000&q=80' },
+
+      // General Luxury Hotels & Destinations
+      { tags: ['hotel', 'suite', 'bedroom', 'luxury', '5 star', 'resort'], label: '5-Star Presidential Suite', url: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1000&q=80' },
+      { tags: ['hotel', 'pool', 'spa', 'resort', 'maldives', 'thailand'], label: 'Infinity Pool Luxury Resort', url: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1000&q=80' },
+      { tags: ['arrival', 'airport', 'transfer', 'chauffeur', 'flight'], label: 'Scenic Arrival & Panorama', url: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1000&q=80' }
+    ];
+
+    const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1000&q=80';
+
+    function handleImageFallback(imgElement) {
+      if (imgElement.src !== FALLBACK_IMAGE) {
+        imgElement.src = FALLBACK_IMAGE;
+      }
+    }
+
+    // Smart Keyword Photo Matcher
+    function autoCapturePhoto(queryText, type = 'destination', seedIndex = 0) {
+      const q = (queryText || '').toLowerCase();
+      const words = q.split(/[\s,.-]+/).filter(w => w.length > 2);
+      
+      let bestMatches = [];
+      for (const item of PHOTO_BANK) {
+        let score = 0;
+        for (const tag of item.tags) {
+          if (q.includes(tag)) score += 3;
+          for (const w of words) {
+            if (tag.includes(w) || w.includes(tag)) score += 1;
+          }
+        }
+        if (type === 'hotel' && (item.tags.includes('hotel') || item.tags.includes('resort') || item.tags.includes('villa'))) {
+          score += 2;
+        }
+        if (score > 0) {
+          bestMatches.push({ url: item.url, score });
+        }
+      }
+
+      bestMatches.sort((a, b) => b.score - a.score);
+
+      if (bestMatches.length > 0) {
+        return bestMatches[seedIndex % bestMatches.length].url;
+      }
+
+      const fallbackPool = type === 'hotel'
+        ? PHOTO_BANK.filter(p => p.tags.includes('hotel') || p.tags.includes('resort'))
+        : PHOTO_BANK;
+      return fallbackPool[seedIndex % fallbackPool.length].url;
+    }
+
+    // =========================================================================
+    // 2. SAMPLE RAW SUPPLIER TEXTS FOR INSTANT DEMO
+    // =========================================================================
+    const SAMPLE_RAW_TEXTS = {
+      bali: `Package: Enchanting Bali Private Pool Villa Escape
+Client: Mr. & Mrs. Aarav Sharma
+Destination: Bali, Indonesia
+Travel Dates: 15 Oct 2026 - 20 Oct 2026
+Duration: 5 Nights / 6 Days
+Pax: 2 Adults
+
+Overview:
+Experience the spiritual charm and tropical luxury of Bali with Journey Vida. Stay in lush rainforest villas in Ubud followed by vibrant beachfront elegance in Seminyak, complete with private chauffeur transfers, Nusa Penida island exploration, and romantic sunset dining.
+
+Hotels:
+- Alaya Resort Ubud | Ubud | 5 Star | Deluxe Room | Breakfast | 3 Nights
+- The Seminyak Beach Resort & Spa | Seminyak | 5 Star | Ocean View Suite | Breakfast | 2 Nights
+
+Itinerary:
+Day 1: Arrival in Denpasar & Private Transfer to Ubud - Warm welcome at Ngurah Rai International Airport by our Journey Vida representative and private transfer to your lush Ubud sanctuary. Evening at leisure.
+Day 2: Kintamani Volcano, Tegallalang Rice Terraces & Bali Swing - Full-day scenic tour visiting Tegenungan Waterfall, sacred Tirta Empul Temple, Mount Batur volcano viewpoint, and iconic Tegallalang Rice Terraces.
+Day 3: Sacred Monkey Forest & Ubud Royal Palace - Morning leisure at the resort spa followed by an afternoon cultural walk through Ubud Monkey Forest, Ubud Art Market, and Saraswati Temple.
+Day 4: Transfer to Seminyak via Tanah Lot Sunset Temple - Check out from Ubud and journey to coastal Seminyak, stopping at the dramatic sea-rock temple of Tanah Lot for golden hour views.
+Day 5: Nusa Penida West Island Speedboat Excursion - Full-day private island tour covering Kelingking T-Rex Cliff, Broken Beach, Angel's Billabong, and Crystal Bay with beachside lunch included.
+Day 6: Seminyak Leisure & Departure Transfer - Enjoy breakfast overlooking the Indian Ocean before your private chauffeur transfers you to Denpasar Airport for your onward flight.
+
+Pricing:
+Currency: INR (₹)
+Per Adult: ₹ 59,250
+Per Child: ₹ 38,000
+Taxes: ₹ 6,000 (5% GST Included)
+Total: ₹ 1,24,500
+
+Inclusions:
+- 3 Nights stay in Ubud & 2 Nights stay in Seminyak with daily buffet breakfast
+- Private air-conditioned Toyota Innova with English-speaking driver throughout
+- Return shared fast boat tickets & private island car for Nusa Penida tour
+- All monument entrance fees, Kintamani & Tanah Lot sightseeing tickets
+- Complimentary Balinese flower garland welcome & 2 bottles of mineral water daily
+
+Exclusions:
+- International return airfare & Bali Visa on Arrival (approx. USD 35 per person)
+- Lunches & dinners unless explicitly specified in the itinerary
+- Travel insurance, personal tips, laundry & optional water sports
+
+Notes:
+- Standard hotel check-in time is 14:00 hrs and check-out is 12:00 noon.
+- Passport must be valid for at least 6 months from the date of arrival in Indonesia.
+- 50% advance required to lock hotel inventory; balance payable 15 days prior to departure.`,
+
+      europe: `Package: Grand Swiss Alps & Romantic Paris Panorama
+Client: Dr. Rohan & Sneha Kapoor
+Destination: Switzerland & Paris
+Travel Dates: 04 Jun 2026 - 10 Jun 2026
+Duration: 6 Nights / 7 Days
+Pax: 2 Adults
+
+Overview:
+An unforgettable European escapade combining Parisian haute couture and Eiffel Tower romance with snow-capped Swiss Alpine peaks, scenic cogwheel trains, and turquoise glacial lakes curated by Journey Vida.
+
+Hotels:
+- Pullman Paris Tour Eiffel | Paris, France | 4 Star | Classic Eiffel View Room | Breakfast | 3 Nights
+- Hotel Interlaken | Interlaken, Switzerland | 4 Star | Alpine Superior Room | Breakfast | 3 Nights
+
+Itinerary:
+Day 1: Bonjour Paris & Seine River Evening Cruise - Arrival at Paris Charles de Gaulle Airport and private transfer to your hotel near the Eiffel Tower. Enjoy a romantic illuminated Seine River Bateaux Parisiens cruise.
+Day 2: Paris City Tour, Louvre Exterior & Eiffel Tower 2nd Level - Guided panoramic tour of Champs-Élysées, Arc de Triomphe, Place de la Concorde, and reserved summit lift access to the Eiffel Tower.
+Day 3: Palace of Versailles or Disneyland Paris Day Trip - Full-day excursion to the opulent Royal Palace of Versailles and its manicured gardens (or optional Disneyland Paris 1-Day/2-Park pass).
+Day 4: High-Speed TGV Lyria Train to Interlaken, Switzerland - Board the scenic TGV high-speed train from Paris to Basel and connect into the heart of the Bernese Oberland in Interlaken.
+Day 5: Jungfraujoch - Top of Europe Excursion - Ride the Eiger Express cable car and historic cogwheel railway to Europe's highest railway station at 3,454m to experience the Ice Palace and Aletsch Glacier.
+Day 6: Lake Lucerne Cruise & Mount Titlis Rotair - Scenic train to Lucerne, walk across Chapel Bridge, and ascend Mount Titlis aboard the world's first revolving cable car.
+Day 7: Zurich Airport Departure - Morning train transfer with Swiss Travel Pass directly to Zurich International Airport for your flight home.
+
+Pricing:
+Currency: EUR (€)
+Per Adult: € 1,890
+Per Child: € 1,250
+Taxes: € 180 (City Taxes & VAT Included)
+Total: € 3,960
+
+Inclusions:
+- 3 Nights in Paris & 3 Nights in Interlaken in 4-star superior hotels with breakfast
+- 2nd Class TGV high-speed train ticket from Paris to Switzerland
+- 4-Day Continuous Swiss Travel Pass covering trains, buses & lake boats
+- Jungfraujoch Top of Europe & Mount Titlis excursion tickets
+- Eiffel Tower 2nd Floor access & Seine River Cruise in Paris
+
+Exclusions:
+- International airfare & Schengen Visa processing fees
+- City tourist tax payable locally at European hotels (€3–€5 per person/night)
+- Lunches, dinners, porterage & travel insurance
+
+Notes:
+- Schengen visa appointment should be booked at least 45 days prior to travel.
+- Warm layered clothing and sunglasses are essential for Jungfraujoch & Mt. Titlis.`,
+
+      kashmir: `Package: Paradise on Earth — Kashmir Luxury Family Escape
+Client: Patel Family (2 Adults + 1 Child)
+Destination: Srinagar, Gulmarg & Pahalgam, Kashmir
+Travel Dates: 12 Apr 2026 - 16 Apr 2026
+Duration: 4 Nights / 5 Days
+Pax: 2 Adults, 1 Child
+
+Overview:
+Immerse yourself in the snow-dusted meadows, tranquil Dal Lake waters, and fragrant Mughal gardens of Kashmir. Enjoy a heritage deluxe houseboat stay in Srinagar paired with luxury valley resorts and private chauffeured sightseeing.
+
+Hotels:
+- Mascot Houseboats Dal Lake | Srinagar | Luxury Heritage | Deluxe Suite | Breakfast & Dinner | 1 Night
+- The Khyber Himalayan Resort & Spa | Gulmarg | 5 Star | Premier Mountain View | Breakfast & Dinner | 1 Night
+- Welcomhotel Pine-n-Peak | Pahalgam | 5 Star | Valley View Room | Breakfast & Dinner | 2 Nights
+
+Itinerary:
+Day 1: Arrival in Srinagar, Mughal Gardens & Sunset Shikara Ride - Warm welcome at Srinagar Airport and transfer to your deluxe houseboat on Dal Lake. Visit Nishat Bagh and Shalimar Bagh followed by a romantic sunset Shikara cruise.
+Day 2: Scenic Drive to Gulmarg & Gondola Cable Car Experience - Drive through pine forests to the Meadow of Flowers in Gulmarg. Enjoy Phase 1 & Phase 2 Gondola cable car rides up to Apharwat Peak.
+Day 3: Gulmarg to Pahalgam via Saffron Fields & Avantipura Ruins - Journey to the picturesque Valley of Shepherds, stopping at Pampore saffron fields and ancient Avantipura temple ruins.
+Day 4: Pahalgam Valley Exploration (Aru, Betaab & Chandanwari) - Full-day excursion to Betaab Valley, Aru Valley, and Chandanwari surrounded by towering Himalayan peaks and Lidder River streams.
+Day 5: Pahalgam to Srinagar Airport Departure - Enjoy a relaxed Kashmiri breakfast before your private chauffeur transfers you to Srinagar Airport for your onward flight.
+
+Pricing:
+Currency: INR (₹)
+Per Adult: ₹ 34,500
+Per Child: ₹ 19,500
+Taxes: ₹ 4,425 (5% GST Included)
+Total: ₹ 92,925
+
+Inclusions:
+- 4 Nights luxury accommodation (1N Houseboat + 1N Gulmarg + 2N Pahalgam)
+- Daily buffet breakfast and dinner (MAP Meal Plan) at all hotels
+- Private air-conditioned Toyota Innova Crysta for all transfers & sightseeing
+- 1-Hour Sunset Shikara Ride on Dal Lake & Pahalgam local union cab for ABC valleys
+- All toll taxes, parking, driver allowance & fuel charges
+
+Exclusions:
+- Airfare / Train tickets to and from Srinagar
+- Gulmarg Gondola tickets (Phase 1 & 2) & pony/ATV rides
+- Lunches, personal heater charges, tips & travel insurance
+
+Notes:
+- Union cab rules apply in Pahalgam & Sonamarg; Aru, Betaab & Chandanwari cab is included.
+- Carry heavy woolens and comfortable walking shoes for Gulmarg snow activities.`
+    };
+
+    // =========================================================================
+    // 3. APPLICATION STATE (WITH SHWETA MODI & JOURNEY VIDA BRAND DETAILS)
+    // =========================================================================
+    let quoteState = {
+      title: '',
+      clientName: '',
+      destination: '',
+      travelDates: '',
+      duration: '',
+      pax: '',
+      coverImage: '',
+      overview: '',
+      hotels: [],
+      itinerary: [],
+      pricing: {
+        currency: 'INR (₹)',
+        perAdult: '',
+        perChild: '',
+        taxes: '',
+        totalPrice: ''
+      },
+      inclusions: [],
+      exclusions: [],
+      notes: [],
+      agent: {
+        name: 'SHWETA MODI',
+        phone: '+91 99981 99921',
+        email: 'shweta@journeyvida.com',
+        website: 'www.journeyvida.com'
+      }
+    };
+
+    let activePhotoTarget = { type: 'cover', index: 0 };
+
+    // =========================================================================
+    // 4. INTELLIGENT RULE-BASED PARSER + OPTIONAL FREE GEMINI AI PARSER
+    // =========================================================================
+    function parseRawTextSmart(rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      
+      const parsed = {
+        title: 'Bespoke Holiday Proposal',
+        clientName: 'Valued Guest',
+        destination: 'Exotic Destination',
+        travelDates: 'Flexible Dates',
+        duration: '5 Nights / 6 Days',
+        pax: '2 Adults',
+        overview: '',
+        hotels: [],
+        itinerary: [],
+        pricing: {
+          currency: 'INR (₹)',
+          perAdult: 'On Request',
+          perChild: 'On Request',
+          taxes: 'Included',
+          totalPrice: 'On Request'
+        },
+        inclusions: [],
+        exclusions: [],
+        notes: []
+      };
+
+      const extractMeta = (regex) => {
+        for (const line of lines) {
+          const m = line.match(regex);
+          if (m && m[1]) return m[1].trim();
+        }
+        return null;
+      };
+
+      parsed.title = extractMeta(/^(?:package|title|tour name|itinerary)\s*[:\-]\s*(.+)/i) || lines[0] || parsed.title;
+      parsed.clientName = extractMeta(/^(?:client|guest|name|prepared for|pax name)\s*[:\-]\s*(.+)/i) || parsed.clientName;
+      parsed.destination = extractMeta(/^(?:destination|location|country|place)\s*[:\-]\s*(.+)/i) || parsed.destination;
+      parsed.travelDates = extractMeta(/^(?:travel dates|dates|date|period)\s*[:\-]\s*(.+)/i) || parsed.travelDates;
+      parsed.duration = extractMeta(/^(?:duration|nights|days)\s*[:\-]\s*(.+)/i) || parsed.duration;
+      parsed.pax = extractMeta(/^(?:pax|guests|travelers|adults)\s*[:\-]\s*(.+)/i) || parsed.pax;
+
+      if (rawText.includes('₹') || /\bINR\b/i.test(rawText)) parsed.pricing.currency = 'INR (₹)';
+      else if (rawText.includes('€') || /\bEUR\b/i.test(rawText)) parsed.pricing.currency = 'EUR (€)';
+      else if (/\bAED\b/i.test(rawText)) parsed.pricing.currency = 'AED';
+      else if (rawText.includes('£') || /\bGBP\b/i.test(rawText)) parsed.pricing.currency = 'GBP (£)';
+      else if (rawText.includes('$') || /\bUSD\b/i.test(rawText)) parsed.pricing.currency = 'USD ($)';
+
+      let currentSection = 'overview';
+      const sectionBuffers = {
+        overview: [],
+        hotels: [],
+        itinerary: [],
+        pricing: [],
+        inclusions: [],
+        exclusions: [],
+        notes: []
+      };
+
+      for (const line of lines) {
+        if (/^(?:package|title|tour name|client|guest|prepared for|destination|location|travel dates|dates|duration|pax|guests)\s*[:\-]/i.test(line)) {
+          continue;
+        }
+
+        if (/^(?:tour\s+)?overview\b|highlights\b|summary\b/i.test(line) && line.length < 40) {
+          currentSection = 'overview'; continue;
+        }
+        if (/^hotels?\b|accommodations?\b|stays?\b/i.test(line) && line.length < 40) {
+          currentSection = 'hotels'; continue;
+        }
+        if (/^(?:day[\s-]*wise\s+)?itinerary\b|schedule\b|program\b/i.test(line) && line.length < 40) {
+          currentSection = 'itinerary'; continue;
+        }
+        if (/^pricing\b|cost\b|price\b|quotation\b|rates?\b|package cost\b/i.test(line) && line.length < 40) {
+          currentSection = 'pricing'; continue;
+        }
+        if (/^inclusions?\b|what'?s included\b|package includes\b/i.test(line) && line.length < 40) {
+          currentSection = 'inclusions'; continue;
+        }
+        if (/^exclusions?\b|what'?s excluded\b|not included\b/i.test(line) && line.length < 40) {
+          currentSection = 'exclusions'; continue;
+        }
+        if (/^(?:important\s+)?notes?\b|terms\b|policies\b|remarks\b/i.test(line) && line.length < 45) {
+          currentSection = 'notes'; continue;
+        }
+
+        if (/^day\s*\d+\s*[:\-–]/i.test(line)) {
+          currentSection = 'itinerary';
+        }
+
+        sectionBuffers[currentSection].push(line);
+      }
+
+      parsed.overview = sectionBuffers.overview.join(' ').trim() || 
+        `Discover the finest sights, handpicked accommodations, and seamless private transfers in ${parsed.destination} curated exclusively by Journey Vida.`;
+
+      sectionBuffers.hotels.forEach((hLine, idx) => {
+        const clean = hLine.replace(/^[-•*]\s*/, '');
+        const parts = clean.split('|').map(p => p.trim());
+        if (parts.length >= 2) {
+          const name = parts[0];
+          const city = parts[1] || parsed.destination;
+          const stars = parts[2] || '4 Star';
+          const roomType = parts[3] || 'Deluxe Room';
+          const mealPlan = parts[4] || 'Daily Breakfast';
+          const nights = parts[5] || '2 Nights';
+          parsed.hotels.push({
+            name,
+            city,
+            stars,
+            roomType,
+            mealPlan,
+            nights,
+            image: autoCapturePhoto(`${name} ${city} luxury hotel`, 'hotel', idx)
+          });
+        } else if (clean.length > 3) {
+          parsed.hotels.push({
+            name: clean,
+            city: parsed.destination,
+            stars: '4 Star',
+            roomType: 'Deluxe Room',
+            mealPlan: 'Daily Breakfast',
+            nights: 'As per itinerary',
+            image: autoCapturePhoto(`${clean} ${parsed.destination} hotel`, 'hotel', idx)
+          });
+        }
+      });
+
+      if (parsed.hotels.length === 0) {
+        parsed.hotels.push({
+          name: `Signature ${parsed.destination} Resort & Spa`,
+          city: parsed.destination,
+          stars: '4 Star',
+          roomType: 'Deluxe Room',
+          mealPlan: 'Daily Breakfast',
+          nights: parsed.duration,
+          image: autoCapturePhoto(`${parsed.destination} resort`, 'hotel', 0)
+        });
+      }
+
+      let currentDay = null;
+      sectionBuffers.itinerary.forEach((iLine) => {
+        const dayMatch = iLine.match(/^day\s*(\d+)\s*[:\-–]\s*(.+)/i);
+        if (dayMatch) {
+          if (currentDay) parsed.itinerary.push(currentDay);
+          const dayNum = parseInt(dayMatch[1], 10);
+          const rest = dayMatch[2];
+          const dashSplit = rest.split(/\s+[-–]\s+/);
+          const dayTitle = dashSplit[0].trim();
+          const dayDesc = dashSplit.slice(1).join(' - ').trim();
+          currentDay = {
+            day: dayNum,
+            title: dayTitle,
+            description: dayDesc,
+            image: autoCapturePhoto(`${dayTitle} ${parsed.destination}`, 'destination', dayNum)
+          };
+        } else if (currentDay) {
+          currentDay.description = (currentDay.description ? currentDay.description + ' ' : '') + iLine.replace(/^[-•*]\s*/, '');
+        }
+      });
+      if (currentDay) parsed.itinerary.push(currentDay);
+
+      sectionBuffers.pricing.forEach(pLine => {
+        const clean = pLine.replace(/^[-•*]\s*/, '');
+        if (/currency\s*[:\-]/i.test(clean)) parsed.pricing.currency = clean.split(/[:\-]/)[1].trim();
+        else if (/per\s*adult|adult\s*rate|twin/i.test(clean)) parsed.pricing.perAdult = clean.split(/[:\-]/).slice(1).join(':').trim() || clean;
+        else if (/per\s*child|child\s*rate/i.test(clean)) parsed.pricing.perChild = clean.split(/[:\-]/).slice(1).join(':').trim() || clean;
+        else if (/tax|gst|tcs|vat/i.test(clean)) parsed.pricing.taxes = clean.split(/[:\-]/).slice(1).join(':').trim() || clean;
+        else if (/total|grand\s*total|package\s*cost/i.test(clean)) parsed.pricing.totalPrice = clean.split(/[:\-]/).slice(1).join(':').trim() || clean;
+      });
+
+      const cleanBulletList = (arr) => arr.map(l => l.replace(/^[-•*✓✕!]\s*/, '').trim()).filter(Boolean);
+      parsed.inclusions = cleanBulletList(sectionBuffers.inclusions);
+      parsed.exclusions = cleanBulletList(sectionBuffers.exclusions);
+      parsed.notes = cleanBulletList(sectionBuffers.notes);
+
+      parsed.coverImage = autoCapturePhoto(`${parsed.destination} ${parsed.title}`, 'destination', 0);
+
+      return parsed;
+    }
+
+    async function extractWithGeminiAI(rawText, apiKey) {
+      const prompt = `You are a luxury travel quotation specialist for "Journey Vida". Extract and polish the following raw travel data into valid JSON matching this exact schema:
+{
+  "title": "Polished luxury package title",
+  "clientName": "Client name",
+  "destination": "Primary destination city/country",
+  "travelDates": "Travel dates",
+  "duration": "e.g. 5 Nights / 6 Days",
+  "pax": "e.g. 2 Adults",
+  "overview": "2-3 sentence captivating luxury tour overview",
+  "hotels": [{"name": "Hotel Name", "city": "City", "stars": "5 Star", "roomType": "Room Category", "mealPlan": "Meal Plan", "nights": "X Nights"}],
+  "itinerary": [{"day": 1, "title": "Engaging Day Title", "description": "Detailed, polished client-ready sightseeing description"}],
+  "pricing": {"currency": "INR (₹) or USD ($) etc.", "perAdult": "Formatted price", "perChild": "Formatted price", "taxes": "Tax details", "totalPrice": "Grand total"},
+  "inclusions": ["Inclusion 1", "Inclusion 2"],
+  "exclusions": ["Exclusion 1", "Exclusion 2"],
+  "notes": ["Important note 1", "Important note 2"]
+}
+Return ONLY raw JSON without markdown fences. Raw text:\n${rawText}`;
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      });
+
+      if (!response.ok) throw new Error('Gemini API request failed');
+      const data = await response.json();
+      const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      const aiParsed = JSON.parse(jsonText);
+
+      aiParsed.coverImage = autoCapturePhoto(`${aiParsed.destination} ${aiParsed.title}`, 'destination', 0);
+      aiParsed.hotels = (aiParsed.hotels || []).map((h, idx) => ({
+        ...h,
+        image: autoCapturePhoto(`${h.name} ${h.city} hotel`, 'hotel', idx)
+      }));
+      aiParsed.itinerary = (aiParsed.itinerary || []).map((d, idx) => ({
+        ...d,
+        image: autoCapturePhoto(`${d.title} ${aiParsed.destination}`, 'destination', idx + 1)
+      }));
+
+      return aiParsed;
+    }
+
+    async function extractQuotationData() {
+      const rawText = document.getElementById('raw-input-text').value.trim();
+      if (!rawText) {
+        showToast('Please paste raw tour data or pick a sample first.', 'amber');
+        return;
+      }
+
+      const btn = document.getElementById('extract-btn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="w-4 h-4 animate-spin text-jv-sageLight" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path></svg><span>Extracting & Capturing Photos...</span>`;
+
+      try {
+        const savedKey = localStorage.getItem('jv_gemini_api_key');
+        let extracted;
+        if (savedKey) {
+          try {
+            extracted = await extractWithGeminiAI(rawText, savedKey);
+            showToast('AI Extracted & Auto-Captured Destination/Hotel Photos!', 'navy');
+          } catch (aiErr) {
+            extracted = parseRawTextSmart(rawText);
+            showToast('Extracted via Free Smart Parser & Captured Photos!', 'navy');
+          }
+        } else {
+          extracted = parseRawTextSmart(rawText);
+          showToast('Quotation Extracted & Destination/Hotel Photos Captured!', 'navy');
+        }
+
+        quoteState = {
+          ...quoteState,
+          ...extracted
+        };
+
+        syncEditorFromState();
+        renderPreview();
+      } catch (err) {
+        console.error(err);
+        showToast('Could not parse text. Please check formatting.', 'rose');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    // =========================================================================
+    // 5. EDITOR <-> STATE SYNCHRONIZATION
+    // =========================================================================
+    function syncEditorFromState() {
+      document.getElementById('edit-title').value = quoteState.title || '';
+      document.getElementById('edit-client').value = quoteState.clientName || '';
+      document.getElementById('edit-destination').value = quoteState.destination || '';
+      document.getElementById('edit-dates').value = quoteState.travelDates || '';
+      document.getElementById('edit-duration').value = quoteState.duration || '';
+      document.getElementById('edit-pax').value = quoteState.pax || '';
+      document.getElementById('edit-cover').value = quoteState.coverImage || '';
+      document.getElementById('edit-overview').value = quoteState.overview || '';
+
+      document.getElementById('edit-currency').value = quoteState.pricing.currency || 'INR (₹)';
+      document.getElementById('edit-per-adult').value = quoteState.pricing.perAdult || '';
+      document.getElementById('edit-per-child').value = quoteState.pricing.perChild || '';
+      document.getElementById('edit-taxes').value = quoteState.pricing.taxes || '';
+      document.getElementById('edit-total-price').value = quoteState.pricing.totalPrice || '';
+
+      document.getElementById('edit-inclusions').value = (quoteState.inclusions || []).join('\n');
+      document.getElementById('edit-exclusions').value = (quoteState.exclusions || []).join('\n');
+      document.getElementById('edit-notes').value = (quoteState.notes || []).join('\n');
+
+      document.getElementById('edit-agent-name').value = quoteState.agent.name || '';
+      document.getElementById('edit-agent-phone').value = quoteState.agent.phone || '';
+      document.getElementById('edit-agent-email').value = quoteState.agent.email || '';
+      document.getElementById('edit-agent-website').value = quoteState.agent.website || '';
+
+      renderHotelsEditor();
+      renderItineraryEditor();
+    }
+
+    function renderHotelsEditor() {
+      const container = document.getElementById('hotels-editor-list');
+      container.innerHTML = quoteState.hotels.map((h, idx) => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-jv-navy">Hotel #${idx + 1}</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openPhotoPicker('hotel', ${idx})" class="text-[11px] font-semibold bg-white border border-slate-300 hover:border-jv-navy text-jv-navy px-2 py-1 rounded-lg">
+                🖼️ Swap Photo
+              </button>
+              <button onclick="removeHotel(${idx})" class="text-xs text-rose-500 hover:text-rose-700 px-1.5 py-0.5">✕</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" value="${escapeHtml(h.name)}" oninput="updateHotelField(${idx}, 'name', this.value)" placeholder="Hotel Name" class="col-span-2 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-jv-navy outline-none" />
+            <input type="text" value="${escapeHtml(h.city)}" oninput="updateHotelField(${idx}, 'city', this.value)" placeholder="City / Location" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-jv-navy outline-none" />
+            <input type="text" value="${escapeHtml(h.stars)}" oninput="updateHotelField(${idx}, 'stars', this.value)" placeholder="5 Star" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-jv-navy outline-none" />
+            <input type="text" value="${escapeHtml(h.roomType)}" oninput="updateHotelField(${idx}, 'roomType', this.value)" placeholder="Room Category" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-jv-navy outline-none" />
+            <input type="text" value="${escapeHtml(h.mealPlan)}" oninput="updateHotelField(${idx}, 'mealPlan', this.value)" placeholder="Breakfast" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-jv-navy outline-none" />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderItineraryEditor() {
+      const container = document.getElementById('itinerary-editor-list');
+      container.innerHTML = quoteState.itinerary.map((d, idx) => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-jv-sageDark bg-jv-sageLight px-2 py-0.5 rounded-md border border-jv-sage/30">Day ${d.day}</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openPhotoPicker('day', ${idx})" class="text-[11px] font-semibold bg-white border border-slate-300 hover:border-jv-navy text-jv-navy px-2 py-1 rounded-lg">
+                🖼️ Swap Photo
+              </button>
+              <button onclick="removeItineraryDay(${idx})" class="text-xs text-rose-500 hover:text-rose-700 px-1.5 py-0.5">✕</button>
+            </div>
+          </div>
+          <input type="text" value="${escapeHtml(d.title)}" oninput="updateDayField(${idx}, 'title', this.value)" placeholder="Day Headline" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold focus:border-jv-navy outline-none" />
+          <textarea rows="2" oninput="updateDayField(${idx}, 'description', this.value)" placeholder="Day sightseeing & experience details..." class="w-full rounded-lg border border-slate-300 bg-white p-2 text-xs focus:border-jv-navy outline-none">${escapeHtml(d.description)}</textarea>
+        </div>
+      `).join('');
+    }
+
+    function updateStateField(key, val) {
+      quoteState[key] = val;
+      renderPreview();
+    }
+    function updatePricingField(key, val) {
+      quoteState.pricing[key] = val;
+      renderPreview();
+    }
+    function updateAgentField(key, val) {
+      quoteState.agent[key] = val;
+      renderPreview();
+    }
+    function updateListField(key, rawLines) {
+      quoteState[key] = rawLines.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      renderPreview();
+    }
+    function updateHotelField(idx, key, val) {
+      quoteState.hotels[idx][key] = val;
+      renderPreview();
+    }
+    function addHotel() {
+      quoteState.hotels.push({
+        name: 'New Luxury Hotel',
+        city: quoteState.destination || 'City Center',
+        stars: '5 Star',
+        roomType: 'Deluxe Room',
+        mealPlan: 'Daily Breakfast',
+        nights: '2 Nights',
+        image: autoCapturePhoto(`${quoteState.destination} luxury hotel`, 'hotel', quoteState.hotels.length)
+      });
+      renderHotelsEditor();
+      renderPreview();
+    }
+    function removeHotel(idx) {
+      quoteState.hotels.splice(idx, 1);
+      renderHotelsEditor();
+      renderPreview();
+    }
+    function updateDayField(idx, key, val) {
+      quoteState.itinerary[idx][key] = val;
+      renderPreview();
+    }
+    function addItineraryDay() {
+      const nextNum = quoteState.itinerary.length + 1;
+      quoteState.itinerary.push({
+        day: nextNum,
+        title: `Day ${nextNum} Sightseeing & Leisure`,
+        description: 'Enjoy a curated sightseeing excursion and private transfers.',
+        image: autoCapturePhoto(`${quoteState.destination} sightseeing`, 'destination', nextNum)
+      });
+      renderItineraryEditor();
+      renderPreview();
+    }
+    function removeItineraryDay(idx) {
+      quoteState.itinerary.splice(idx, 1);
+      quoteState.itinerary.forEach((d, i) => d.day = i + 1);
+      renderItineraryEditor();
+      renderPreview();
+    }
+
+    // =========================================================================
+    // 6. RENDER LIVE LUXURY QUOTATION BROCHURE PREVIEW
+    // =========================================================================
+    function renderPreview() {
+      document.getElementById('prev-cover-img').src = quoteState.coverImage || FALLBACK_IMAGE;
+      document.getElementById('prev-destination').textContent = (quoteState.destination || 'DESTINATION').toUpperCase();
+      document.getElementById('prev-duration').textContent = quoteState.duration || '';
+      document.getElementById('prev-title').textContent = quoteState.title || 'Bespoke Holiday Proposal';
+      document.getElementById('prev-client').textContent = quoteState.clientName || 'Valued Guest';
+      document.getElementById('prev-dates').textContent = quoteState.travelDates || '';
+      document.getElementById('prev-pax').textContent = quoteState.pax || '';
+      document.getElementById('prev-overview').textContent = quoteState.overview || '';
+
+      // Top Letterhead Contact
+      document.getElementById('prev-top-website').textContent = quoteState.agent.website || 'www.journeyvida.com';
+      document.getElementById('prev-top-phone').textContent = quoteState.agent.phone || '+91 99981 99921';
+
+      // Hotels Grid
+      const hotelsGrid = document.getElementById('prev-hotels-grid');
+      hotelsGrid.innerHTML = quoteState.hotels.map((h) => `
+        <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm flex flex-col page-break-inside-avoid">
+          <div class="relative h-40 w-full bg-slate-200">
+            <img src="${h.image || FALLBACK_IMAGE}" alt="${escapeHtml(h.name)}" onerror="handleImageFallback(this)" class="w-full h-full object-cover" />
+            <span class="absolute top-2.5 left-2.5 bg-jv-navy/95 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow">
+              ${escapeHtml(h.nights || 'Stay')}
+            </span>
+            <span class="absolute top-2.5 right-2.5 bg-jv-sage text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow">
+              ★ ${escapeHtml(h.stars || '4 Star')}
+            </span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
+            <div>
+              <div class="text-[11px] font-bold text-jv-sageDark uppercase tracking-wider">${escapeHtml(h.city)}</div>
+              <h3 class="font-serif font-bold text-base text-jv-navy leading-snug">${escapeHtml(h.name)}</h3>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+              <span>🛏️ ${escapeHtml(h.roomType)}</span>
+              <span class="font-medium text-jv-sageDark bg-jv-sageLight px-2 py-0.5 rounded-md">🍽️ ${escapeHtml(h.mealPlan)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Day-wise Itinerary
+      const itinList = document.getElementById('prev-itinerary-list');
+      itinList.innerHTML = quoteState.itinerary.map((d) => `
+        <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-sm flex flex-col sm:flex-row page-break-inside-avoid">
+          <div class="sm:w-48 h-40 sm:h-auto shrink-0 relative bg-slate-200">
+            <img src="${d.image || FALLBACK_IMAGE}" alt="Day ${d.day}" onerror="handleImageFallback(this)" class="w-full h-full object-cover" />
+            <div class="absolute top-2.5 left-2.5 bg-jv-navy text-white font-bold text-xs px-3 py-1 rounded-full shadow">
+              DAY ${d.day}
+            </div>
+          </div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-center">
+            <h3 class="font-serif font-bold text-base sm:text-lg text-jv-navy mb-1.5">${escapeHtml(d.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(d.description)}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // Pricing
+      document.getElementById('prev-total-price').textContent = quoteState.pricing.totalPrice || 'On Request';
+      document.getElementById('prev-per-adult').textContent = quoteState.pricing.perAdult || 'On Request';
+      document.getElementById('prev-per-child').textContent = quoteState.pricing.perChild || 'On Request';
+      document.getElementById('prev-taxes').textContent = quoteState.pricing.taxes || 'Included';
+
+      // Inclusions
+      document.getElementById('prev-inclusions-list').innerHTML = (quoteState.inclusions || []).map(item => `
+        <li class="flex items-start gap-2">
+          <span class="text-jv-sageDark font-bold mt-0.5">✓</span>
+          <span>${escapeHtml(item)}</span>
+        </li>
+      `).join('');
+
+      // Exclusions
+      document.getElementById('prev-exclusions-list').innerHTML = (quoteState.exclusions || []).map(item => `
+        <li class="flex items-start gap-2">
+          <span class="text-rose-500 font-bold mt-0.5">✕</span>
+          <span>${escapeHtml(item)}</span>
+        </li>
+      `).join('');
+
+      // Notes
+      document.getElementById('prev-notes-list').innerHTML = (quoteState.notes || []).map(item => `
+        <li>${escapeHtml(item)}</li>
+      `).join('');
+
+      // Agent Footer Details
+      document.getElementById('prev-agent-name').textContent = quoteState.agent.name || 'SHWETA MODI';
+      document.getElementById('prev-agent-phone').textContent = quoteState.agent.phone || '+91 99981 99921';
+      document.getElementById('prev-agent-email').textContent = quoteState.agent.email || 'shweta@journeyvida.com';
+      const site = quoteState.agent.website || 'www.journeyvida.com';
+      const siteLink = document.getElementById('prev-agent-website-link');
+      siteLink.textContent = site;
+      siteLink.href = site.startsWith('http') ? site : `https://${site}`;
+    }
+
+    // =========================================================================
+    // 7. LOGO UPLOAD, PHOTO PICKER MODAL & LOCAL STORAGE DRAFTS
+    // =========================================================================
+    function handleLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const logoUrl = URL.createObjectURL(file);
+      
+      // Update Header Logo
+      document.getElementById('header-logo-container').innerHTML = `
+        <img src="${logoUrl}" alt="Journey Vida" class="h-11 w-auto object-contain rounded-lg" />
+        <span class="text-[10px] font-bold uppercase tracking-wider bg-jv-sageLight text-jv-sageDark border border-jv-sage/40 px-2 py-0.5 rounded-full">
+          Free Portal
+        </span>
+      `;
+
+      // Update Brochure Top & Footer Logo Slots
+      const brochureLogoHtml = `<img src="${logoUrl}" alt="Journey Vida — Elevate Your Travel Experience" class="h-14 sm:h-16 w-auto object-contain" />`;
+      document.getElementById('brochure-logo-slot').innerHTML = brochureLogoHtml;
+      document.getElementById('footer-logo-slot').innerHTML = brochureLogoHtml;
+
+      showToast('Journey Vida logo applied across header & brochure!', 'navy');
+    }
+
+    function openPhotoPicker(type, index) {
+      activePhotoTarget = { type, index };
+      document.getElementById('photo-search-input').value = '';
+      document.getElementById('custom-photo-url').value = '';
+      renderPhotoGallery('');
+      document.getElementById('photo-modal').classList.remove('hidden');
+    }
+
+    function closePhotoModal() {
+      document.getElementById('photo-modal').classList.add('hidden');
+    }
+
+    function renderPhotoGallery(filterQuery) {
+      const q = (filterQuery || '').toLowerCase().trim();
+      const filtered = q
+        ? PHOTO_BANK.filter(p => p.label.toLowerCase().includes(q) || p.tags.some(t => t.includes(q)))
+        : PHOTO_BANK;
+
+      const grid = document.getElementById('photo-gallery-grid');
+      grid.innerHTML = filtered.map(item => `
+        <button onclick="selectGalleryPhoto('${item.url}')" class="group relative rounded-xl overflow-hidden border-2 border-transparent hover:border-jv-navy focus:border-jv-navy h-28 bg-slate-100 text-left transition">
+          <img src="${item.url}" alt="${escapeHtml(item.label)}" onerror="handleImageFallback(this)" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-2">
+            <div class="text-[10px] font-semibold text-white truncate">${escapeHtml(item.label)}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function selectGalleryPhoto(url) {
+      if (activePhotoTarget.type === 'cover') {
+        quoteState.coverImage = url;
+        document.getElementById('edit-cover').value = url;
+      } else if (activePhotoTarget.type === 'hotel') {
+        quoteState.hotels[activePhotoTarget.index].image = url;
+      } else if (activePhotoTarget.type === 'day') {
+        quoteState.itinerary[activePhotoTarget.index].image = url;
+      }
+      renderPreview();
+      closePhotoModal();
+      showToast('Photo updated on quotation!', 'navy');
+    }
+
+    function applyCustomPhotoUrl() {
+      const url = document.getElementById('custom-photo-url').value.trim();
+      if (!url) return;
+      selectGalleryPhoto(url);
+    }
+
+    function handleLocalImageUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const objectUrl = URL.createObjectURL(file);
+      selectGalleryPhoto(objectUrl);
+    }
+
+    function saveDraftToBrowser() {
+      try {
+        localStorage.setItem('jv_saved_quotation_draft', JSON.stringify(quoteState));
+        showToast('Quotation draft saved in browser!', 'navy');
+      } catch (e) {
+        showToast('Unable to save draft in browser storage.', 'rose');
+      }
+    }
+
+    function loadDraftFromBrowser() {
+      const saved = localStorage.getItem('jv_saved_quotation_draft');
+      if (!saved) {
+        showToast('No saved draft found yet.', 'amber');
+        return;
+      }
+      try {
+        quoteState = JSON.parse(saved);
+        syncEditorFromState();
+        renderPreview();
+        showToast('Saved quotation draft loaded!', 'navy');
+      } catch (e) {
+        showToast('Saved draft could not be loaded.', 'rose');
+      }
+    }
+
+    // =========================================================================
+    // 8. EXPORT (PRINT/PDF & WHATSAPP SUMMARY) + UTILITIES
+    // =========================================================================
+    function printQuotation() {
+      window.print();
+    }
+
+    function copyWhatsAppSummary() {
+      const lines = [
+        `✨ *JOURNEY VIDA — ELEVATE YOUR TRAVEL EXPERIENCE* ✨`,
+        ``,
+        `🌍 *${quoteState.title}*`,
+        `👤 *Prepared For:* ${quoteState.clientName}`,
+        `📍 *Destination:* ${quoteState.destination}`,
+        `🗓️ *Dates:* ${quoteState.travelDates} (${quoteState.duration})`,
+        `👥 *Guests:* ${quoteState.pax}`,
+        ``,
+        `🏨 *HANDPICKED HOTELS:*`,
+        ...quoteState.hotels.map(h => `• ${h.name} (${h.city}) — ${h.nights} | ${h.roomType} (${h.mealPlan})`),
+        ``,
+        `🗺️ *ITINERARY HIGHLIGHTS:*`,
+        ...quoteState.itinerary.map(d => `• *Day ${d.day}:* ${d.title}`),
+        ``,
+        `💰 *PACKAGE INVESTMENT:*`,
+        `• Per Adult: ${quoteState.pricing.perAdult}`,
+        `• Grand Total: *${quoteState.pricing.totalPrice}*`,
+        ``,
+        `✅ *Key Inclusions:*`,
+        ...quoteState.inclusions.slice(0, 5).map(inc => `• ${inc}`),
+        ``,
+        `────────────────────`,
+        `*${quoteState.agent.name}* | *JOURNEY VIDA*`,
+        `📞 ${quoteState.agent.phone}`,
+        `✉️ ${quoteState.agent.email}`,
+        `🌐 ${quoteState.agent.website}`
+      ];
+
+      const text = lines.join('\n');
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = text;
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempTextArea);
+
+      showToast('WhatsApp Quotation Summary with Shweta Modi signature copied!', 'navy');
+    }
+
+    function switchMobileTab(tab) {
+      const editorPane = document.getElementById('editor-pane');
+      const previewPane = document.getElementById('preview-pane');
+      const btnEditor = document.getElementById('tab-btn-editor');
+      const btnPreview = document.getElementById('tab-btn-preview');
+
+      if (tab === 'editor') {
+        editorPane.classList.remove('hidden');
+        previewPane.classList.add('hidden');
+        btnEditor.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-jv-navy text-white shadow';
+        btnPreview.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-jv-navy hover:bg-white/60';
+      } else {
+        editorPane.classList.add('hidden');
+        previewPane.classList.remove('hidden');
+        btnPreview.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-jv-navy text-white shadow';
+        btnEditor.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-jv-navy hover:bg-white/60';
+      }
+    }
+
+    function openApiModal() {
+      document.getElementById('gemini-api-key-input').value = localStorage.getItem('jv_gemini_api_key') || '';
+      document.getElementById('api-modal').classList.remove('hidden');
+    }
+    function closeApiModal() {
+      document.getElementById('api-modal').classList.add('hidden');
+    }
+    function saveGeminiKey() {
+      const key = document.getElementById('gemini-api-key-input').value.trim();
+      if (key) {
+        localStorage.setItem('jv_gemini_api_key', key);
+        showToast('Free Gemini AI Key saved!', 'navy');
+      } else {
+        localStorage.removeItem('jv_gemini_api_key');
+      }
+      updateAiBadgeStatus();
+      closeApiModal();
+    }
+    function clearGeminiKey() {
+      localStorage.removeItem('jv_gemini_api_key');
+      document.getElementById('gemini-api-key-input').value = '';
+      updateAiBadgeStatus();
+      closeApiModal();
+      showToast('Switched to Built-in Free Smart Parser.', 'amber');
+    }
+    function updateAiBadgeStatus() {
+      const hasKey = !!localStorage.getItem('jv_gemini_api_key');
+      const dot = document.getElementById('ai-status-dot');
+      const label = document.getElementById('ai-status-label');
+      if (hasKey) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = 'Gemini AI Active';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-jv-sage';
+        label.textContent = 'Free Smart Parser';
+      }
+    }
+
+    function loadSampleRawData(key) {
+      if (!SAMPLE_RAW_TEXTS[key]) return;
+      document.getElementById('raw-input-text').value = SAMPLE_RAW_TEXTS[key];
+      extractQuotationData();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, color = 'navy') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = color === 'navy' ? 'bg-jv-navy text-white border-jv-sage'
+                    : color === 'rose' ? 'bg-rose-700 text-white border-rose-400'
+                    : 'bg-jv-sageDark text-white border-white/30';
+      toast.className = `${bgClass} border px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transition-all duration-300`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAiBadgeStatus();
+      const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      document.getElementById('prev-quote-date').textContent = todayStr;
+      document.getElementById('prev-quote-ref').textContent = 'JV-' + new Date().getFullYear() + '-' + Math.floor(100 + Math.random() * 899);
+
+      document.getElementById('raw-input-text').value = SAMPLE_RAW_TEXTS.bali;
+      const initialParsed = parseRawTextSmart(SAMPLE_RAW_TEXTS.bali);
+      quoteState = { ...quoteState, ...initialParsed };
+      syncEditorFromState();
+      renderPreview();
+    });
+  </script>
+</body>
+</html>
