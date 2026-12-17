@@ -167,6 +167,7 @@
               Paste Raw Supplier Data / WhatsApp / Email
             </div>
             <select id="sample-selector" onchange="loadSampleData(this.value)" class="bg-white/10 text-white text-xs rounded-md px-2 py-1 border border-white/20 outline-none">
+              <option value="" class="text-slate-900">-- Load Sample --</option>
               <option value="swiss-paris" class="text-slate-900">Swiss &amp; Paris 7D/6N</option>
               <option value="bali-luxury" class="text-slate-900">Bali Villa Escape 6D/5N</option>
               <option value="dubai-desert" class="text-slate-900">Dubai Luxury Getaway 5D/4N</option>
@@ -278,6 +279,11 @@
     ].join('\n');
 
     const PHOTO_LIBRARY = {
+      srilanka: [
+        { label: 'Sri Lanka Tea Hills & Mist', url: 'https://images.unsplash.com/photo-1586611292717-f828b167408c?auto=format&fit=crop&w=1400&q=80' },
+        { label: 'Sri Lanka Heritage & Temple', url: 'https://images.unsplash.com/photo-1546708973-b339540b5162?auto=format&fit=crop&w=1400&q=80' },
+        { label: 'Sri Lanka Tropical Coast', url: 'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=1400&q=80' }
+      ],
       alps: [
         { label: 'Swiss Alps & Valley', url: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=1400&q=80' },
         { label: 'Jungfraujoch Snow Peaks', url: 'https://images.unsplash.com/photo-1527668752968-14dc70a27c95?auto=format&fit=crop&w=1400&q=80' },
@@ -296,6 +302,11 @@
       dubai: [
         { label: 'Dubai Skyline & Marina', url: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1400&q=80' },
         { label: 'Arabian Desert Dunes', url: 'https://images.unsplash.com/photo-1451337516015-6b6e9a44a8a3?auto=format&fit=crop&w=1400&q=80' }
+      ],
+      asia: [
+        { label: 'Southeast Asia Bay & Karsts', url: 'https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1400&q=80' },
+        { label: 'Pagoda & Scenic Sunset', url: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=80' },
+        { label: 'Turquoise Island Lagoon', url: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1400&q=80' }
       ],
       hotels: [
         { label: 'Luxury Resort Pool & Suite', url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80' },
@@ -555,11 +566,18 @@ Important Notes:
     function pickPhotoByContext(text, kind = 'destination') {
       const lower = String(text || '').toLowerCase();
       if (kind === 'hotel') {
-        if (lower.includes('villa') || lower.includes('bali') || lower.includes('ubud') || lower.includes('beach') || lower.includes('resort')) return PHOTO_LIBRARY.hotels[2].url;
-        if (lower.includes('mountain') || lower.includes('swiss') || lower.includes('interlaken') || lower.includes('alps') || lower.includes('nuwara') || lower.includes('kandy')) return PHOTO_LIBRARY.hotels[3].url;
+        if (lower.includes('villa') || lower.includes('bali') || lower.includes('ubud') || lower.includes('beach') || lower.includes('resort') || lower.includes('bentota') || lower.includes('maldives')) return PHOTO_LIBRARY.hotels[2].url;
+        if (lower.includes('mountain') || lower.includes('swiss') || lower.includes('interlaken') || lower.includes('alps') || lower.includes('nuwara') || lower.includes('kandy') || lower.includes('ella')) return PHOTO_LIBRARY.hotels[3].url;
         if (lower.includes('lounge') || lower.includes('suite')) return PHOTO_LIBRARY.hotels[1].url;
         return PHOTO_LIBRARY.hotels[0].url;
       }
+
+      if (lower.includes('sri lanka') || lower.includes('colombo') || lower.includes('kandy') || lower.includes('nuwara') || lower.includes('bentota') || lower.includes('udawalawe') || lower.includes('mirissa') || lower.includes('galle') || lower.includes('ella')) {
+        if (lower.includes('beach') || lower.includes('bentota') || lower.includes('mirissa') || lower.includes('galle') || lower.includes('whale') || lower.includes('water sports') || lower.includes('turtle')) return PHOTO_LIBRARY.srilanka[2].url;
+        if (lower.includes('temple') || lower.includes('tooth') || lower.includes('cultural') || lower.includes('colombo') || lower.includes('safari') || lower.includes('elephant')) return PHOTO_LIBRARY.srilanka[1].url;
+        return PHOTO_LIBRARY.srilanka[0].url;
+      }
+
       if (lower.includes('bali') || lower.includes('ubud') || lower.includes('seminyak') || lower.includes('uluwatu')) {
         if (lower.includes('beach') || lower.includes('sunset') || lower.includes('ocean') || lower.includes('uluwatu')) return PHOTO_LIBRARY.bali[1].url;
         if (lower.includes('temple') || lower.includes('rice') || lower.includes('ubud')) return PHOTO_LIBRARY.bali[0].url;
@@ -573,6 +591,15 @@ Important Notes:
         if (lower.includes('versailles')) return PHOTO_LIBRARY.paris[1].url;
         if (lower.includes('seine') || lower.includes('river')) return PHOTO_LIBRARY.paris[2].url;
         return PHOTO_LIBRARY.paris[0].url;
+      }
+      if (lower.includes('maldives') || lower.includes('lagoon') || lower.includes('island')) {
+        return PHOTO_LIBRARY.asia[2].url;
+      }
+      if (lower.includes('japan') || lower.includes('tokyo') || lower.includes('kyoto')) {
+        return PHOTO_LIBRARY.asia[1].url;
+      }
+      if (lower.includes('vietnam') || lower.includes('halong') || lower.includes('hanoi') || lower.includes('thailand') || lower.includes('phuket') || lower.includes('bangkok') || lower.includes('singapore')) {
+        return PHOTO_LIBRARY.asia[0].url;
       }
       if (lower.includes('jungfrau') || lower.includes('snow') || lower.includes('peak') || lower.includes('glacier')) {
         return PHOTO_LIBRARY.alps[1].url;
@@ -601,19 +628,19 @@ Important Notes:
       state.createdDate = formatTodayDate();
       state.quotation = {
         introLines: DEFAULT_INTRO_LINES,
-        title: 'Bespoke Holiday Proposal',
-        destinationTag: 'CUSTOM DESTINATION • NIGHTS / DAYS',
-        clientName: 'Valued Guest',
-        travelDates: 'Select Travel Dates',
-        guests: '2 Adults',
-        heroPhoto: PHOTO_LIBRARY.alps[0].url,
-        overview: 'Enter or extract a tailored tour overview highlighting key destinations, experiences, and comfort levels.',
+        title: 'New Travel Quotation',
+        destinationTag: 'DESTINATION • NIGHTS / DAYS',
+        clientName: '—',
+        travelDates: '—',
+        guests: '—',
+        heroPhoto: PHOTO_LIBRARY.asia[0].url,
+        overview: 'Paste raw supplier details in Step 1 and click "Extract & Generate Quotation", or edit details directly in Step 2.',
         hotels: [
           {
-            name: 'Luxury Property Name, City',
-            nights: '3 Nights',
-            roomMeal: 'Deluxe Room with Breakfast',
-            category: '5 Star',
+            name: 'Hotel Name',
+            nights: '—',
+            roomMeal: '—',
+            category: '—',
             photo: PHOTO_LIBRARY.hotels[0].url
           }
         ],
@@ -621,34 +648,29 @@ Important Notes:
           {
             day: 'Day 1',
             title: 'Arrival & Check-In',
-            description: 'Arrive at destination, meet your representative, transfer to hotel, and unwind.',
-            photo: PHOTO_LIBRARY.alps[0].url
+            description: 'Itinerary details will appear here once extracted or edited.',
+            photo: PHOTO_LIBRARY.asia[0].url
           }
         ],
         pricing: {
-          perPerson: 'INR 0',
-          totalCost: 'INR 0',
-          taxNote: '5% GST & applicable TCS as per norms.'
+          perPerson: '—',
+          totalCost: '—',
+          taxNote: 'Applicable taxes/TCS as per norms.'
         },
-        inclusions: [
-          'Hotel accommodation with daily breakfast',
-          'Transfers & sightseeing as mentioned'
-        ],
-        exclusions: [
-          'Airfare, visa fees & personal expenses',
-          'Meals not specified in inclusions'
-        ],
-        importantNotes: [
-          'Subject to availability at the time of booking confirmation.',
-          'Standard Journey Vida booking & cancellation policies apply.'
-        ]
+        inclusions: [],
+        exclusions: [],
+        importantNotes: []
       };
-      document.getElementById('raw-input-textarea').value = '';
+      const rawInput = document.getElementById('raw-input-textarea');
+      if (rawInput) rawInput.value = '';
+      const sampleSel = document.getElementById('sample-selector');
+      if (sampleSel) sampleSel.value = '';
       renderAll();
-      showToast('Started a fresh quotation!');
+      showToast('Started a clean new quotation!');
     }
 
     function loadSampleData(key) {
+      if (!key) return;
       const text = SAMPLES[key] || SAMPLES['swiss-paris'];
       document.getElementById('raw-input-textarea').value = text;
       extractAndGenerate();
@@ -705,7 +727,7 @@ Important Notes:
           continue;
         }
 
-        if (/^(particulars\s+details|destination\s+sri\s+lanka|travel\s+period\s+|duration\s+\d+|group\s+size\s+|hotel\s+category\s+|transportation\s+|guide\s+|meal\s+plan\s+|pickup\s*&\s*drop\s+)/i.test(line)) {
+        if (/^(particulars\s+details|destination\s+|travel\s+period\s+|duration\s+|group\s+size\s+|hotel\s+category\s+|transportation\s+|guide\s+|meal\s+plan\s+|pickup\s*&\s*drop\s+)/i.test(line) && !line.includes(':')) {
           if (/^destination\s+/i.test(line)) {
             const val = line.replace(/^destination\s+/i, '').trim();
             if (val && !explicitTag) current.destinationTag = val.toUpperCase();
@@ -1299,6 +1321,8 @@ Important Notes:
 
       const allPhotos = [
         ...(type === 'hotel' ? PHOTO_LIBRARY.hotels : []),
+        ...PHOTO_LIBRARY.srilanka,
+        ...PHOTO_LIBRARY.asia,
         ...PHOTO_LIBRARY.alps,
         ...PHOTO_LIBRARY.paris,
         ...PHOTO_LIBRARY.bali,
@@ -1452,6 +1476,8 @@ Important Notes:
         const savedLogo = localStorage.getItem('jv_logo_data_url');
         if (savedLogo) state.logoDataUrl = savedLogo;
       } catch (_) {}
+      const sampleSel = document.getElementById('sample-selector');
+      if (sampleSel) sampleSel.value = 'swiss-paris';
       document.getElementById('raw-input-textarea').value = SAMPLES['swiss-paris'];
       renderAll();
     });
